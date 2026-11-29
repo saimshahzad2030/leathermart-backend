@@ -3,7 +3,38 @@ import { env, getDatabaseHost } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 
 const globalForPrisma = globalThis;
-const connectionUrl = (env.DATABASE_URL || process.env.DATABASE_URL || '').trim();
+const rawConnectionUrl = (env.DATABASE_URL || process.env.DATABASE_URL || '').trim();
+
+/**
+ * Normalizes connection URL to ensure essential PgBouncer pooler options are configured.
+ * @param {string} url
+ * @returns {string}
+ */
+export function normalizeDatabaseUrl(url) {
+  if (!url) return '';
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('pooler.supabase.com') || parsed.port === '6543') {
+      if (!parsed.searchParams.has('pgbouncer')) {
+        parsed.searchParams.set('pgbouncer', 'true');
+      }
+      if (!parsed.searchParams.has('connect_timeout')) {
+        parsed.searchParams.set('connect_timeout', '15');
+      }
+      if (!parsed.searchParams.has('pool_timeout')) {
+        parsed.searchParams.set('pool_timeout', '15');
+      }
+      if (!parsed.searchParams.has('connection_limit')) {
+        parsed.searchParams.set('connection_limit', '5');
+      }
+    }
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+const connectionUrl = normalizeDatabaseUrl(rawConnectionUrl);
 
 export const prisma =
   globalForPrisma.prisma ||
@@ -30,3 +61,5 @@ export async function checkPrismaConnection() {
     return { connected: false, host, message: err.message };
   }
 }
+
+export default prisma;

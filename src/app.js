@@ -62,6 +62,8 @@ const corsOptions = {
     'X-Market',
     'x-locale',
     'X-Locale',
+    'x-order-token',
+    'X-Order-Token',
   ],
   optionsSuccessStatus: 204,
 };

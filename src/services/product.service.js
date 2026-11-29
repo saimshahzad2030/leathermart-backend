@@ -1738,29 +1738,48 @@ export const ProductService = {
     return products.map((p) => mapProduct(p, market));
   },
 
+  async togglePublish(id) {
+    const product = await prisma.product.findUnique({
+      where: { id },
+    });
+    if (!product) {
+      const err = new Error(`Product with id '${id}' not found`);
+      err.statusCode = HTTP_STATUS.NOT_FOUND;
+      err.errorCode = 'ERR_PRODUCT_NOT_FOUND';
+      throw err;
+    }
+    const updated = await prisma.product.update({
+      where: { id },
+      data: { isPublished: !product.isPublished },
+      include: PRODUCT_INCLUDES,
+    });
+    this.invalidateProductCache();
+    return mapProduct(updated);
+  },
+
   async bulkAction(action, ids) {
     if (action === 'publish') {
-      await prisma.product.updateMany({
+      const res = await prisma.product.updateMany({
         where: { id: { in: ids } },
         data: { isPublished: true },
       });
       this.invalidateProductCache();
-      return { message: `${ids.length} products published successfully` };
+      return { message: `${res.count} products published successfully`, count: res.count };
     }
     if (action === 'unpublish') {
-      await prisma.product.updateMany({
+      const res = await prisma.product.updateMany({
         where: { id: { in: ids } },
         data: { isPublished: false },
       });
       this.invalidateProductCache();
-      return { message: `${ids.length} products set to draft successfully` };
+      return { message: `${res.count} products set to draft successfully`, count: res.count };
     }
     if (action === 'delete') {
-      await prisma.product.deleteMany({
+      const res = await prisma.product.deleteMany({
         where: { id: { in: ids } },
       });
       this.invalidateProductCache();
-      return { message: `${ids.length} products deleted successfully` };
+      return { message: `${res.count} products deleted successfully`, count: res.count };
     }
     const err = new Error(`Unknown bulk action '${action}'`);
     err.statusCode = HTTP_STATUS.BAD_REQUEST;

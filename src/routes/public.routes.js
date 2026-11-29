@@ -4,10 +4,12 @@ import { SizeController } from '../controllers/size.controller.js';
 import { ColorController } from '../controllers/color.controller.js';
 import { PolicyController } from '../controllers/policy.controller.js';
 import { CategoryController } from '../controllers/category.controller.js';
-import { CmsController } from '../controllers/cms.controller.js';
 import { CommissionController } from '../controllers/commission.controller.js';
 import { SettingsController } from '../controllers/settings.controller.js';
 import { ContactController } from '../controllers/contact.controller.js';
+import { NewsletterController } from '../controllers/newsletter.controller.js';
+import { OrderController } from '../controllers/order.controller.js';
+import { PaymentController } from '../controllers/payment.controller.js';
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
 import { contactRateLimiter } from '../middlewares/rateLimiter.js';
@@ -17,15 +19,20 @@ import {
   createReviewSchema,
 } from '../validators/product.validator.js';
 import { createCommissionSchema } from '../validators/commission.validator.js';
-import { subscribeNewsletterSchema } from '../validators/cms.validator.js';
+import { subscribeNewsletterSchema } from '../validators/newsletter.validator.js';
 import { createContactMessageSchema } from '../validators/contact.validator.js';
 import { updateFooterSchema } from '../validators/settings.validator.js';
 import { NavigationController } from '../controllers/navigation.controller.js';
-const router = Router();
-router.get('/navigation/mega-menu', NavigationController.getMegaMenu);
+import { createCheckoutOrderSchema } from '../validators/order.validator.js';
+import {
+  createPayPalOrderSchema,
+  capturePayPalOrderSchema,
+} from '../validators/payment.validator.js';
 
-// 1. Content & Layout APIs
-router.get('/content/homepage', CmsController.getHomepageContent);
+const router = Router();
+
+// 1. Navigation & Content APIs (Navigation CMS preserved)
+router.get('/navigation/mega-menu', NavigationController.getMegaMenu);
 router.get('/content/navigation', SettingsController.getNavigation);
 
 // 2. Settings & SEO APIs
@@ -77,14 +84,12 @@ router.post(
   CommissionController.createCommission
 );
 
-// 6. Interactions, Testimonials, Social
+// 6. Newsletter Subscription
 router.post(
   '/newsletter/subscribe',
   validate(subscribeNewsletterSchema),
-  CmsController.subscribeNewsletter
+  NewsletterController.subscribeNewsletter
 );
-router.get('/testimonials', CmsController.listTestimonialsPublic);
-router.get('/social-looks', CmsController.listSocialLooksPublic);
 
 // 7. Contact Us & Client Concierge Inquiries
 router.post(
@@ -93,5 +98,14 @@ router.post(
   validate(createContactMessageSchema),
   ContactController.submitContact
 );
+
+// 8. Order Checkout & Status Tracking APIs
+router.post('/orders/checkout', validate(createCheckoutOrderSchema), OrderController.checkout);
+router.get('/orders/:orderNumber/status', OrderController.getStatus);
+
+// 9. PayPal Payment & Webhook APIs
+router.post('/payments/paypal/create-order', validate(createPayPalOrderSchema), PaymentController.createPayPalOrder);
+router.post('/payments/paypal/capture-order', validate(capturePayPalOrderSchema), PaymentController.capturePayPalOrder);
+router.post('/payments/paypal/webhook', PaymentController.handleWebhook);
 
 export default router;

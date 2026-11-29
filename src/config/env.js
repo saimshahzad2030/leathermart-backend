@@ -92,6 +92,14 @@ export const env = {
   UPLOAD_DIR: process.env.UPLOAD_DIR || 'uploads',
   MAX_FILE_SIZE_MB: parseInt(process.env.MAX_FILE_SIZE_MB || '10', 10),
 
+  // PayPal Configuration (Temporarily paused pending Stripe migration)
+  PAYPAL_CLIENT_ID: process.env.PAYPAL_CLIENT_ID || '',
+  PAYPAL_CLIENT_SECRET: process.env.PAYPAL_CLIENT_SECRET || '',
+  PAYPAL_MODE: (process.env.PAYPAL_MODE || 'sandbox').toLowerCase(),
+  PAYPAL_WEBHOOK_ID: process.env.PAYPAL_WEBHOOK_ID || '',
+  PAYPAL_PAUSED: (process.env.PAYPAL_PAUSED ?? 'true').toLowerCase() !== 'false',
+  isPayPalConfigured: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
+
   // Environment checks
   isDev: (process.env.NODE_ENV || 'development') === 'development',
   isTest: (process.env.NODE_ENV || '') === 'test',

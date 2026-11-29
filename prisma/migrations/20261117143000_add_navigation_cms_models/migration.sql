@@ -188,7 +188,7 @@ BEGIN
                 ) VALUES (
                     sec_cat_id,
                     item.value->>'id',
-                    COALESCE(item.value->>'fallbackLabel', item.value->>'name', item.value->>'id', 'Category'),
+                    COALESCE(item.value->>'label', item.value->>'fallbackLabel', item.value->>'name', item.value->>'id', 'Category'),
                     item.value->>'labelKey',
                     COALESCE(item.value->>'href', '/' || m.department),
                     item.value->>'badge',
@@ -230,7 +230,7 @@ BEGIN
                     ) VALUES (
                         sec_style_id,
                         item.value->>'id',
-                        COALESCE(item.value->>'fallbackLabel', item.value->>'name', item.value->>'id'),
+                        COALESCE(item.value->>'label', item.value->>'fallbackLabel', item.value->>'name', item.value->>'id', 'Coat'),
                         item.value->>'labelKey',
                         COALESCE(item.value->>'href', '/' || m.department),
                         item.value->>'badge',
@@ -258,7 +258,7 @@ BEGIN
                     ) VALUES (
                         sec_style_id,
                         item.value->>'id',
-                        COALESCE(item.value->>'fallbackLabel', item.value->>'name', item.value->>'id'),
+                        COALESCE(item.value->>'label', item.value->>'fallbackLabel', item.value->>'name', item.value->>'id', 'Style'),
                         item.value->>'labelKey',
                         COALESCE(item.value->>'href', '/' || m.department),
                         item.value->>'badge',
@@ -288,7 +288,7 @@ BEGIN
                 ) VALUES (
                     sec_shop_id,
                     item.value->>'id',
-                    COALESCE(item.value->>'fallbackLabel', item.value->>'name', item.value->>'id'),
+                    COALESCE(item.value->>'label', item.value->>'fallbackLabel', item.value->>'name', item.value->>'id', 'Item'),
                     item.value->>'labelKey',
                     COALESCE(item.value->>'href', '/' || m.department),
                     item.value->>'badge',

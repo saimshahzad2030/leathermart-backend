@@ -1,0 +1,153 @@
+{
+  "stats": {
+    "productsUpserted": 14,
+    "variantsUpserted": 252,
+    "imagesUpserted": 207,
+    "pricesUpserted": 28,
+    "sizeAssignmentsUpserted": 84,
+    "colorAssignmentsUpserted": 42
+  },
+  "productResults": [
+    {
+      "id": "cc8c2ea4-3654-4125-8f75-25a31a0a5738",
+      "sku": "AVM-M-ABK-01-TG",
+      "slug": "mens-asymmetric-biker-leather-jacket-top-grain",
+      "name": "Men’s Asymmetric Biker Leather Jacket – Premium Top Grain Leather",
+      "priceEur": 950,
+      "variantsCount": 18,
+      "imagesCount": 15,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front.jpg"
+    },
+    {
+      "id": "166def1a-f97d-472c-a6da-99eabee4f76e",
+      "sku": "AVM-M-ABK-02-GL",
+      "slug": "mens-asymmetric-biker-leather-jacket-genuine-leather",
+      "name": "Men’s Asymmetric Biker Leather Jacket – Genuine Leather",
+      "priceEur": 720,
+      "variantsCount": 18,
+      "imagesCount": 15,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front.jpg"
+    },
+    {
+      "id": "1d646a38-9258-462c-b1eb-5113062c343f",
+      "sku": "AVM-M-HBK-03-TG",
+      "slug": "mens-hooded-biker-leather-jacket-top-grain",
+      "name": "Men’s Hooded Biker Leather Jacket – Detachable Hood (Top Grain Leather)",
+      "priceEur": 1050,
+      "variantsCount": 18,
+      "imagesCount": 14,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_ThreeQuarter-1.png"
+    },
+    {
+      "id": "7ab79cca-f03f-4e20-ba7a-e025de187b48",
+      "sku": "AVM-M-HBK-04-GL",
+      "slug": "mens-hooded-biker-leather-jacket-genuine-leather",
+      "name": "Men’s Hooded Biker Leather Jacket – Detachable Hood (Genuine Leather)",
+      "priceEur": 780,
+      "variantsCount": 18,
+      "imagesCount": 15,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Front.png"
+    },
+    {
+      "id": "476a789d-44a1-4319-9399-7001d11bb5ea",
+      "sku": "AVM-M-CBK-05-TG",
+      "slug": "mens-asymmetric-classic-biker-jacket-top-grain",
+      "name": "Men’s Asymmetric Classic Biker (Top Grain Leather) Jacket",
+      "priceEur": 980,
+      "variantsCount": 18,
+      "imagesCount": 18,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Main.png"
+    },
+    {
+      "id": "35efaf1f-3e11-465f-9e73-46cb6990641d",
+      "sku": "AVM-M-CBK-06-GL",
+      "slug": "mens-asymmetric-classic-biker-jacket-genuine-leather",
+      "name": "Men’s Asymmetric Classic Biker (Genuine Leather) Jacket",
+      "priceEur": 750,
+      "variantsCount": 18,
+      "imagesCount": 18,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Main.png"
+    },
+    {
+      "id": "b78a84c5-beab-4b45-83c0-1d639def5498",
+      "sku": "AVM-M-SCL-07-TG",
+      "slug": "mens-classic-shirt-collar-leather-jacket-top-grain",
+      "name": "Men’s Classic Shirt-Collar Leather Jacket (Top Grain Leather)",
+      "priceEur": 890,
+      "variantsCount": 18,
+      "imagesCount": 13,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_angle-2.png"
+    },
+    {
+      "id": "7433fb69-b215-42ac-848c-6cd5ebda822f",
+      "sku": "AVM-M-SCL-08-GL",
+      "slug": "mens-classic-shirt-collar-leather-jacket-genuine-leather",
+      "name": "Men’s Classic Shirt-Collar Leather Jacket Genuine Leather",
+      "priceEur": 690,
+      "variantsCount": 18,
+      "imagesCount": 13,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_front-4.png"
+    },
+    {
+      "id": "412c7e2e-ace5-4c0a-8653-f31e6caad83f",
+      "sku": "AVM-M-CRB-09-TG",
+      "slug": "mens-cafe-racer-band-collar-leather-jacket-top-grain",
+      "name": "Men’s Cafe Racer Band-Collar Top Grain Leather Jacket",
+      "priceEur": 920,
+      "variantsCount": 18,
+      "imagesCount": 15,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree.png"
+    },
+    {
+      "id": "668625e0-0206-410d-9fd6-2eae08c74542",
+      "sku": "AVM-M-CRB-10-GL",
+      "slug": "mens-cafe-racer-band-collar-leather-jacket-genuine-leather",
+      "name": "Men’s Cafe Racer Band-Collar Genuine Leather Jacket",
+      "priceEur": 710,
+      "variantsCount": 18,
+      "imagesCount": 14,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front-4.png"
+    },
+    {
+      "id": "2630b976-4bb9-47a1-9baa-ad8d847da8e5",
+      "sku": "AVM-M-BMB-11-TG",
+      "slug": "mens-leather-bomber-jacket-top-grain",
+      "name": "Men’s Leather Bomber Jacket – Ribbed Trim (Top Grain Leather)",
+      "priceEur": 940,
+      "variantsCount": 18,
+      "imagesCount": 15,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ.png"
+    },
+    {
+      "id": "a3a1ce3c-bf18-4d57-ba0e-222885123dca",
+      "sku": "AVM-M-BMB-12-GL",
+      "slug": "mens-leather-bomber-jacket-genuine-leather",
+      "name": "Men’s Leather Bomber Jacket – Ribbed Trim (Genuine Leather)",
+      "priceEur": 730,
+      "variantsCount": 18,
+      "imagesCount": 14,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ-1.png"
+    },
+    {
+      "id": "daba79c5-51bf-4acd-a754-70e8db453037",
+      "sku": "AVM-M-TRK-13-GL",
+      "slug": "mens-leather-trucker-jacket-genuine-leather",
+      "name": "Men’s Leather Trucker Jacket – Dual Pocket (Genuine Leather)",
+      "priceEur": 760,
+      "variantsCount": 18,
+      "imagesCount": 14,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_front_HQ-1.png"
+    },
+    {
+      "id": "75431524-dca4-417b-b7a4-3696f46e0f04",
+      "sku": "AVM-M-TRK-14-TG",
+      "slug": "mens-leather-trucker-jacket-top-grain",
+      "name": "Men’s Leather Trucker Jacket – Dual Pocket (Top Grain Leather)",
+      "priceEur": 990,
+      "variantsCount": 18,
+      "imagesCount": 14,
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front_HQ-1.png"
+    }
+  ],
+  "timestamp": "2026-11-29T17:33:07.281Z"
+}

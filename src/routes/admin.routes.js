@@ -5,12 +5,14 @@ import { SizeController } from '../controllers/size.controller.js';
 import { ColorController } from '../controllers/color.controller.js';
 import { PolicyController } from '../controllers/policy.controller.js';
 import { CategoryController } from '../controllers/category.controller.js';
-import { CmsController } from '../controllers/cms.controller.js';
+import { NewsletterController } from '../controllers/newsletter.controller.js';
 import { CommissionController } from '../controllers/commission.controller.js';
 import { SettingsController } from '../controllers/settings.controller.js';
 import { NavigationController } from '../controllers/navigation.controller.js';
 import { MediaController } from '../controllers/media.controller.js';
 import { ContactController } from '../controllers/contact.controller.js';
+import { OrderController } from '../controllers/order.controller.js';
+import { updateOrderStatusSchema } from '../validators/order.validator.js';
 
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
@@ -58,14 +60,6 @@ import {
   updateCommissionStatusSchema,
   bulkCommissionStatusSchema,
 } from '../validators/commission.validator.js';
-import {
-  updateCmsSectionSchema,
-  updateSectionVisibilitySchema,
-  createTestimonialSchema,
-  updateTestimonialSchema,
-  createSocialLookSchema,
-  updateSocialLookSchema,
-} from '../validators/cms.validator.js';
 import {
   updateSettingsSchema,
   updateBrandingSchema,
@@ -383,83 +377,9 @@ router.delete(
 );
 
 // ==========================================
-// 4. Homepage & CMS Content Builder
+// 4. Newsletter Subscribers Management
 // ==========================================
-router.get('/cms/sections', CmsController.getAllSections);
-router.get('/cms/sections/:sectionKey', CmsController.getSection);
-router.put(
-  '/cms/sections/:sectionKey',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(updateCmsSectionSchema),
-  CmsController.updateSection
-);
-router.patch(
-  '/cms/sections/:sectionKey/visibility',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(updateSectionVisibilitySchema),
-  CmsController.toggleVisibility
-);
-router.put(
-  '/cms/sections/reorder',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(reorderSchema),
-  CmsController.reorderSections
-);
-
-// Testimonials
-router.get('/testimonials', CmsController.listTestimonialsAdmin);
-router.post(
-  '/testimonials',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(createTestimonialSchema),
-  CmsController.createTestimonial
-);
-router.put(
-  '/testimonials/:id',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(updateTestimonialSchema),
-  CmsController.updateTestimonial
-);
-router.delete(
-  '/testimonials/:id',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  CmsController.deleteTestimonial
-);
-router.put(
-  '/testimonials/reorder',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(reorderSchema),
-  CmsController.reorderTestimonials
-);
-
-// Social Looks
-router.get('/social-looks', CmsController.listSocialLooksAdmin);
-router.post(
-  '/social-looks',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(createSocialLookSchema),
-  CmsController.createSocialLook
-);
-router.put(
-  '/social-looks/:id',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(updateSocialLookSchema),
-  CmsController.updateSocialLook
-);
-router.delete(
-  '/social-looks/:id',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  CmsController.deleteSocialLook
-);
-router.put(
-  '/social-looks/reorder',
-  authorize(ROLES.SUPER_ADMIN, ROLES.CONTENT_EDITOR),
-  validate(reorderSchema),
-  CmsController.reorderSocialLooks
-);
-
-// Subscribers
-router.get('/subscribers', CmsController.listSubscribers);
+router.get('/subscribers', NewsletterController.listSubscribers);
 
 // ==========================================
 // 5. Bespoke & Custom Commission Management
@@ -697,6 +617,26 @@ router.delete(
   '/contact-messages/:id',
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
   ContactController.deleteMessageAdmin
+);
+
+// ==========================================
+// 9. Order Management
+// ==========================================
+router.get(
+  '/orders',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONCIERGE),
+  OrderController.getAdminOrders
+);
+router.get(
+  '/orders/:id',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONCIERGE),
+  OrderController.getAdminOrderById
+);
+router.patch(
+  '/orders/:id/status',
+  authorize(ROLES.SUPER_ADMIN),
+  validate(updateOrderStatusSchema),
+  OrderController.updateOrderStatus
 );
 
 export default router;

@@ -169,25 +169,6 @@ const { mockDb, prismaMock, supabaseMock } = vi.hoisted(() => {
     customHardware: [
       { id: 'hw-1', slug: 'brass', name: 'Antiqued Brushed Brass', finish: 'Brushed', extraPrice: 0, sortOrder: 1, isActive: true, createdAt: new Date() },
     ],
-    cmsSection: [
-      {
-        id: 'cms-1',
-        sectionKey: 'hero',
-        eyebrow: 'ATELIER VALENTI • MILANO',
-        title: 'Premium Leather Jackets | AZO-Free Certified Leather',
-        subtitle: 'Handcrafted in our Milanese workshop.',
-        primaryCta: { label: 'EXPLORE', href: '/shop' },
-        secondaryCta: null,
-        mediaUrl: 'https://images.unsplash.com/photo-1520975954732-35dd22299614',
-        secondaryMediaUrl: null,
-        extraPayload: {},
-        body: [],
-        sortOrder: 1,
-        isVisible: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-    ],
     siteSetting: [
       {
         id: 'set-1',
@@ -228,20 +209,6 @@ const { mockDb, prismaMock, supabaseMock } = vi.hoisted(() => {
         payload: { id: 'men', label: 'MEN', categories: [] },
         createdAt: new Date(),
         updatedAt: new Date(),
-      },
-    ],
-    testimonial: [
-      {
-        id: 'test-1',
-        quote: 'Exceptional craftsmanship',
-        author: 'Maximilian Von Berg',
-        city: 'Zurich',
-        country: 'Switzerland',
-        verifiedGarment: 'Montreal Leather Bomber',
-        rating: 5,
-        sortOrder: 1,
-        isActive: true,
-        createdAt: new Date(),
       },
     ],
     socialLook: [
@@ -576,9 +543,6 @@ const { mockDb, prismaMock, supabaseMock } = vi.hoisted(() => {
     'customLining',
     'customHardware',
     'customCommission',
-    'cmsSection',
-    'testimonial',
-    'socialLook',
     'siteSetting',
     'navigationMenu',
     'newsletterSubscriber',
@@ -857,15 +821,7 @@ describe('4. Admin Product CRUD Operations', () => {
   });
 });
 
-describe('5. Public Content & Homepage API', () => {
-  it('GET /api/v1/content/homepage should return aggregated homepage blocks', async () => {
-    const res = await request(app).get('/api/v1/content/homepage');
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.data.announcement).toBeDefined();
-    expect(res.body.data.hero).toBeDefined();
-    expect(res.body.data.hero.title).toContain('AZO-Free Certified Leather');
-  });
+describe('5. Public Settings API', () => {
 
   it('GET /api/v1/settings/footer should return footer configuration and certification line', async () => {
     const res = await request(app).get('/api/v1/settings/footer');

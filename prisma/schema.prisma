@@ -130,6 +130,8 @@ model Product {
   colorAssignments  ProductColorAssignment[]
   policyAssignments ProductPolicyAssignment[]
   navigationItems   NavigationItem[]
+  orderItems        OrderItem[]
+  reservations      InventoryReservation[]
 
   @@index([categorySlug])
   @@index([collectionId])
@@ -173,6 +175,8 @@ model ProductVariant {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems   OrderItem[]
+  reservations InventoryReservation[]
 
   @@index([productId])
   @@map("product_variants")
@@ -299,28 +303,6 @@ model CustomCommission {
   @@map("custom_commissions")
 }
 
-// 11. Homepage CMS Sections Table
-model CmsSection {
-  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  sectionKey        String   @unique @map("section_key") @db.VarChar(50)
-  title             String?  @default("")
-  subtitle          String?  @default("")
-  eyebrow           String?  @default("")
-  body              Json?
-  primaryCta        Json?    @default("{\"label\": \"\", \"href\": \"\"}") @map("primary_cta")
-  secondaryCta      Json?    @default("{\"label\": \"\", \"href\": \"\"}") @map("secondary_cta")
-  mediaUrl          String?  @default("") @map("media_url")
-  secondaryMediaUrl String?  @default("") @map("secondary_media_url")
-  extraPayload      Json?    @default("{}") @map("extra_payload")
-  isVisible         Boolean? @default(true) @map("is_visible")
-  sortOrder         Int?     @default(0) @map("sort_order")
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  @@index([isVisible])
-  @@index([sortOrder])
-  @@map("cms_sections")
-}
 
 // 12. Site Settings Table (Singleton)
 model SiteSetting {
@@ -441,37 +423,6 @@ model NavigationFeature {
   @@map("navigation_features")
 }
 
-// 14. Testimonials Table
-model Testimonial {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  quote           String
-  author          String   @db.VarChar(100)
-  city            String   @db.VarChar(100)
-  country         String   @db.VarChar(100)
-  verifiedGarment String   @map("verified_garment") @db.VarChar(150)
-  rating          Int?     @default(5)
-  sortOrder       Int?     @default(0) @map("sort_order")
-  isPublished     Boolean? @default(true) @map("is_published")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  @@index([isPublished])
-  @@map("testimonials")
-}
-
-// 15. Social Looks Table
-model SocialLook {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  imageUrl     String   @map("image_url")
-  caption      String
-  tag          String?  @default("@ATELIERVALENTI") @db.VarChar(100)
-  instagramUrl String?  @map("instagram_url")
-  sortOrder    Int?     @default(0) @map("sort_order")
-  isPublished  Boolean? @default(true) @map("is_published")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  @@index([isPublished])
-  @@map("social_looks")
-}
 
 // 16. Newsletter Subscribers Table
 model NewsletterSubscriber {
@@ -635,4 +586,184 @@ model ContactMessage {
   @@index([email])
   @@index([createdAt])
   @@map("contact_messages")
+}
+
+// ==========================================
+// 23. Order Management & PayPal Subsystem
+// ==========================================
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  PAID
+  FAILED
+  CANCELLED
+  REFUND_PENDING
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum ReservationStatus {
+  ACTIVE
+  RELEASED
+  CONSUMED
+}
+
+model Order {
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderNumber     String               @unique @map("order_number") @db.VarChar(50)
+  customerEmail   String               @map("customer_email") @db.VarChar(255)
+  customerName    String               @map("customer_name") @db.VarChar(150)
+  customerPhone   String?              @map("customer_phone") @db.VarChar(50)
+  market          String               @default("GLOBAL") @db.VarChar(20)
+  currency        String               @default("EUR") @db.VarChar(10)
+  subtotal        Decimal              @db.Decimal(10, 2)
+  shippingAmount  Decimal              @default(0.00) @map("shipping_amount") @db.Decimal(10, 2)
+  taxAmount       Decimal              @default(0.00) @map("tax_amount") @db.Decimal(10, 2)
+  discountAmount  Decimal              @default(0.00) @map("discount_amount") @db.Decimal(10, 2)
+  totalAmount     Decimal              @map("total_amount") @db.Decimal(10, 2)
+  orderStatus     OrderStatus          @default(PENDING) @map("order_status")
+  paymentStatus   PaymentStatus        @default(PENDING) @map("payment_status")
+  customerNotes   String?              @map("customer_notes") @db.Text
+  shippingAddress Json                 @map("shipping_address")
+  billingAddress  Json?                @map("billing_address")
+  accessTokenHash String               @unique @map("access_token_hash") @db.VarChar(128)
+  isArchived      Boolean              @default(false) @map("is_archived")
+  deletedAt       DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  items         OrderItem[]
+  payments      Payment[]
+  statusHistory OrderStatusHistory[]
+  reservations  InventoryReservation[]
+
+  @@index([customerEmail])
+  @@index([orderStatus])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId      String          @map("order_id") @db.Uuid
+  productId    String?         @map("product_id") @db.Uuid
+  variantId    String?         @map("variant_id") @db.Uuid
+  productName  String          @map("product_name") @db.VarChar(200)
+  productSlug  String          @map("product_slug") @db.VarChar(150)
+  sku          String          @db.VarChar(60)
+  size         String          @db.VarChar(30)
+  color        String          @db.VarChar(50)
+  colorHex     String?         @map("color_hex") @db.VarChar(10)
+  productImage String?         @map("product_image") @db.VarChar(1000)
+  quantity     Int             @default(1)
+  unitPrice    Decimal         @map("unit_price") @db.Decimal(10, 2)
+  totalPrice   Decimal         @map("total_price") @db.Decimal(10, 2)
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
+  @@map("order_items")
+}
+
+model Payment {
+  id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId             String               @map("order_id") @db.Uuid
+  provider            String               @default("PAYPAL") @db.VarChar(30)
+  providerOrderId     String?              @map("provider_order_id") @db.VarChar(100)
+  providerCaptureId   String?              @map("provider_capture_id") @db.VarChar(100)
+  amount              Decimal              @db.Decimal(10, 2)
+  currency            String               @db.VarChar(10)
+  paymentStatus       PaymentStatus        @default(PENDING) @map("payment_status")
+  paymentMethod       String?              @default("paypal") @map("payment_method") @db.VarChar(50)
+  failureReason       String?              @map("failure_reason") @db.Text
+  rawProviderResponse Json?                @map("raw_provider_response")
+  paidAt              DateTime?            @map("paid_at") @db.Timestamptz(6)
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order         Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  webhookEvents PaymentWebhookEvent[]
+
+  @@unique([provider, providerOrderId])
+  @@unique([provider, providerCaptureId])
+  @@index([orderId])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+model PaymentWebhookEvent {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider         String    @default("PAYPAL") @db.VarChar(30)
+  providerEventId  String    @map("provider_event_id") @db.VarChar(100)
+  eventType        String    @map("event_type") @db.VarChar(100)
+  processingStatus String    @default("PENDING") @map("processing_status") @db.VarChar(30)
+  paymentId        String?   @map("payment_id") @db.Uuid
+  rawEvent         Json?     @map("raw_event")
+  errorMessage     String?   @map("error_message") @db.Text
+  processedAt      DateTime? @map("processed_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerEventId])
+  @@index([eventType])
+  @@index([processingStatus])
+  @@index([createdAt])
+  @@map("payment_webhook_events")
+}
+
+model OrderStatusHistory {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId        String       @map("order_id") @db.Uuid
+  previousStatus OrderStatus? @map("previous_status")
+  newStatus      OrderStatus  @map("new_status")
+  changedBy      String?     @map("changed_by") @db.VarChar(100)
+  note           String?     @db.Text
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([createdAt])
+  @@map("order_status_history")
+}
+
+model InventoryReservation {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId    String            @map("order_id") @db.Uuid
+  productId  String?           @map("product_id") @db.Uuid
+  variantId  String?           @map("variant_id") @db.Uuid
+  quantity   Int               @default(1)
+  status     ReservationStatus @default(ACTIVE)
+  expiresAt  DateTime          @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId, variantId])
+  @@index([status, expiresAt])
+  @@map("inventory_reservations")
 }

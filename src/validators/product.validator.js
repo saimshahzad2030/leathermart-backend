@@ -148,7 +148,7 @@ export const createReviewSchema = z.object({
 
 export const bulkProductActionSchema = z.object({
   action: z.enum(['publish', 'unpublish', 'delete']),
-  ids: z.array(z.string()).min(1, 'At least one product ID is required'),
+  ids: z.array(z.string().uuid('Each product ID must be a valid UUID')).min(1, 'At least one product ID is required'),
 });
 
 export const reorderSchema = z.object({
