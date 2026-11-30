@@ -1,11 +1,173 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import { app } from '../src/app.js';
 import { CategoryService } from '../src/services/category.service.js';
+import { NavigationService } from '../src/services/navigation.service.js';
+import { prisma } from '../src/lib/prisma.js';
+
+// Realistic fixtures for hermetic navigation tests without PostgreSQL connectivity
+const mockMenNavigation = {
+  id: 'men',
+  label: 'Men',
+  labelKey: 'nav.men',
+  fallbackLabel: 'MEN',
+  href: '/men',
+  categories: [
+    {
+      id: 'cat-m-biker',
+      name: 'Biker Jackets',
+      slug: 'men-biker-jackets',
+      href: '/men/men-biker-jackets',
+      image: 'https://images.unsplash.com/photo-1521223890158-f9f7c3d5d504',
+      products: [
+        {
+          id: 'prod-m-1',
+          name: 'Milano Biker Leather Jacket',
+          slug: 'milano-biker-leather-jacket',
+          price: 890,
+          isInStock: true,
+          image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5',
+        },
+      ],
+    },
+    {
+      id: 'cat-m-bomber',
+      name: 'Bomber Jackets',
+      slug: 'men-bomber-jackets',
+      href: '/men/men-bomber-jackets',
+      image: 'https://images.unsplash.com/photo-1544441893-675973e31985',
+      products: [],
+    },
+    {
+      id: 'cat-m-racer',
+      name: 'Cafe Racer Jackets',
+      slug: 'men-cafe-racer',
+      href: '/men/men-cafe-racer',
+      image: null,
+      products: [
+        {
+          id: 'prod-m-2',
+          name: 'Vintage Cafe Racer',
+          slug: 'vintage-cafe-racer',
+          price: 950,
+          isInStock: true,
+          image: null,
+        },
+      ],
+    },
+  ],
+  styles: [
+    { id: 's-classic', label: 'Classic' },
+    { id: 's-vintage', label: 'Vintage' },
+  ],
+  shopBy: [
+    { id: 'sb-black', label: 'Nero Black' },
+    { id: 'sb-brown', label: 'Cognac Brown' },
+  ],
+  featured: {
+    id: 'feat-men-1',
+    title: 'THE MILANESE CUT',
+    description: 'Precision tailored Italian lambskin',
+    imageUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf',
+    ctaTextKey: 'nav.featured.cta',
+    fallbackCta: 'EXPLORE NOW',
+    href: '/men/the-milanese-cut',
+    tag: 'ICONIC',
+  },
+};
+
+const mockWomenNavigation = {
+  id: 'women',
+  label: 'Women',
+  labelKey: 'nav.women',
+  fallbackLabel: 'WOMEN',
+  href: '/women',
+  categories: [
+    {
+      id: 'cat-w-cropped',
+      name: 'Cropped Leather Jackets',
+      slug: 'women-cropped-jackets',
+      href: '/women/women-cropped-jackets',
+      image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5',
+      products: [
+        {
+          id: 'prod-w-1',
+          name: 'Verona Sculpted Cropped Jacket',
+          slug: 'verona-sculpted-cropped-jacket',
+          price: 920,
+          isInStock: true,
+          image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5',
+        },
+      ],
+    },
+    {
+      id: 'cat-w-blazers',
+      name: 'Tailored Leather Blazers',
+      slug: 'women-leather-blazers',
+      href: '/women/women-leather-blazers',
+      image: null,
+      products: [
+        {
+          id: 'prod-w-2',
+          name: 'Milano Leather Blazer',
+          slug: 'milano-leather-blazer',
+          price: 1150,
+          isInStock: true,
+          image: null,
+        },
+      ],
+    },
+  ],
+  coats: [
+    { id: 'w-leather-trench', label: 'Leather Trench Coats' },
+  ],
+  shopBy: [
+    { id: 'wsb-black', label: 'Nero Black' },
+  ],
+  featured: {
+    id: 'feat-women-1',
+    title: 'SCULPTED SILHOUETTES',
+    description: 'Contemporary feminine outerwear',
+    imageUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6',
+    ctaTextKey: 'nav.featured.cta',
+    fallbackCta: 'EXPLORE NOW',
+    href: '/women/sculpted-silhouettes',
+    tag: 'NEW ARRIVALS',
+  },
+};
 
 describe('Dynamic Database-Driven Navigation API Integration Tests', { timeout: 20000 }, () => {
   beforeEach(() => {
     CategoryService.invalidateNavigationCache();
+    NavigationService.invalidateCache();
+
+    // Mock NavigationService.getPublicNavigation to return hermetic fixtures without database queries
+    vi.spyOn(NavigationService, 'getPublicNavigation').mockImplementation(async (dept) => {
+      if (dept === 'men') {
+        return { men: mockMenNavigation };
+      }
+      if (dept === 'women') {
+        return { women: mockWomenNavigation };
+      }
+      return { men: mockMenNavigation, women: mockWomenNavigation };
+    });
+
+    // Mock CategoryService.getDynamicNavigation to prevent fallback database queries
+    vi.spyOn(CategoryService, 'getDynamicNavigation').mockImplementation(async (dept) => {
+      if (dept === 'men') {
+        return { men: mockMenNavigation };
+      }
+      if (dept === 'women') {
+        return { women: mockWomenNavigation };
+      }
+      return { men: mockMenNavigation, women: mockWomenNavigation };
+    });
+
+    // Mock Prisma dependencies as an absolute safety barrier against remote DB access
+    vi.spyOn(prisma.category, 'findMany').mockResolvedValue([]);
+    vi.spyOn(prisma.navigationMenu, 'findMany').mockResolvedValue([]);
+    vi.spyOn(prisma.navigationMenu, 'findFirst').mockResolvedValue(null);
+    vi.spyOn(prisma, '$queryRaw').mockResolvedValue([]);
   });
 
   describe('GET /api/v1/content/navigation (Unfiltered - Both Departments)', () => {
@@ -198,6 +360,11 @@ describe('Dynamic Database-Driven Navigation API Integration Tests', { timeout: 
       const { prisma } = await import('../src/lib/prisma.js');
       const { vi } = await import('vitest');
 
+      const findSpy = vi.spyOn(prisma.navigationMenu, 'findUnique').mockResolvedValueOnce({
+        menuKey: 'men',
+        payload: mockMenNavigation,
+      });
+
       const existingMen = await SettingsService.getNavigationMenu('men');
       expect(existingMen).toBeDefined();
 
@@ -220,6 +387,7 @@ describe('Dynamic Database-Driven Navigation API Integration Tests', { timeout: 
         })
       );
       spy.mockRestore();
+      findSpy.mockRestore();
     });
 
     it('should supply required name, department, and slug in create branch of upsert', async () => {

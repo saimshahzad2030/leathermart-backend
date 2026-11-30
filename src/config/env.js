@@ -100,6 +100,13 @@ export const env = {
   PAYPAL_PAUSED: (process.env.PAYPAL_PAUSED ?? 'true').toLowerCase() !== 'false',
   isPayPalConfigured: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
 
+  // Stripe Configuration (Disabled by default)
+  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || '',
+  STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET || '',
+  STRIPE_PUBLISHABLE_KEY: process.env.STRIPE_PUBLISHABLE_KEY || '',
+  STRIPE_ENABLED: (process.env.STRIPE_ENABLED || 'false').toLowerCase() === 'true',
+  isStripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET),
+
   // Environment checks
   isDev: (process.env.NODE_ENV || 'development') === 'development',
   isTest: (process.env.NODE_ENV || '') === 'test',

@@ -104,4 +104,73 @@ export const PaymentController = {
       next(err);
     }
   },
+
+  /**
+   * Public: Create Stripe Checkout Session for an order.
+   * POST /api/v1/payments/stripe/create-checkout-session
+   */
+  async createStripeCheckoutSession(req, res, next) {
+    try {
+      const { orderId, successUrl, cancelUrl } = req.body;
+      const rawAccessToken =
+        req.headers['x-order-token'] ||
+        req.body.accessToken ||
+        req.query.token ||
+        req.headers.authorization?.replace(/^Bearer\s+/i, '');
+
+      if (!rawAccessToken) {
+        return ApiResponse.error(res, {
+          message: 'Order access token is required via x-order-token header to authorize payment.',
+          errorCode: 'ERR_UNAUTHORIZED_PAYMENT',
+          statusCode: HTTP_STATUS.UNAUTHORIZED,
+        });
+      }
+
+      // Controlled unavailable response when Stripe is disabled or unconfigured
+      if (!env.STRIPE_ENABLED || !env.isStripeConfigured) {
+        return ApiResponse.error(res, {
+          message: 'Payment is temporarily unavailable. Please try again later.',
+          errorCode: 'ERR_PAYMENT_UNAVAILABLE',
+          statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
+        });
+      }
+
+      const result = await paymentService.createStripeCheckoutSession(orderId, rawAccessToken, {
+        successUrl,
+        cancelUrl,
+      });
+
+      return ApiResponse.success(res, {
+        data: result,
+        message: 'Stripe checkout session created successfully.',
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  /**
+   * Stripe Webhook Handler.
+   * POST /api/v1/payments/stripe/webhook
+   */
+  async handleStripeWebhook(req, res, next) {
+    try {
+      // Controlled unavailable response when Stripe is disabled or unconfigured
+      if (!env.STRIPE_ENABLED || !env.isStripeConfigured) {
+        return ApiResponse.error(res, {
+          message: 'Payment is temporarily unavailable. Please try again later.',
+          errorCode: 'ERR_PAYMENT_UNAVAILABLE',
+          statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
+        });
+      }
+
+      const rawBody = req.rawBody || req.body;
+      const signature = req.headers['stripe-signature'];
+
+      const result = await paymentService.processStripeWebhookEvent(rawBody, signature);
+      return res.status(200).json({ received: true, ...result });
+    } catch (err) {
+      next(err);
+    }
+  },
 };

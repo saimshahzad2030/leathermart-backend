@@ -27,6 +27,7 @@ import { createCheckoutOrderSchema } from '../validators/order.validator.js';
 import {
   createPayPalOrderSchema,
   capturePayPalOrderSchema,
+  createStripeCheckoutSessionSchema,
 } from '../validators/payment.validator.js';
 
 const router = Router();
@@ -107,5 +108,9 @@ router.get('/orders/:orderNumber/status', OrderController.getStatus);
 router.post('/payments/paypal/create-order', validate(createPayPalOrderSchema), PaymentController.createPayPalOrder);
 router.post('/payments/paypal/capture-order', validate(capturePayPalOrderSchema), PaymentController.capturePayPalOrder);
 router.post('/payments/paypal/webhook', PaymentController.handleWebhook);
+
+// 10. Stripe Payment & Webhook APIs
+router.post('/payments/stripe/create-checkout-session', validate(createStripeCheckoutSessionSchema), PaymentController.createStripeCheckoutSession);
+router.post('/payments/stripe/webhook', PaymentController.handleStripeWebhook);
 
 export default router;
