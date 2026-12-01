@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+export const customizationNoteSchema = z
+  .string({ invalid_type_error: 'Customization note must be a plain-text string.' })
+  .transform((val) => val.replace(/\0/g, '').replace(/\r\n/g, '\n').trim())
+  .refine((val) => val.length <= 1000, {
+    message: 'Customization note cannot exceed 1,000 characters.',
+  })
+  .transform((val) => (val.length > 0 ? val : null))
+  .optional()
+  .nullable();
+
 export const checkoutItemSchema = z.object({
   productId: z.string().uuid('Invalid Product ID'),
   variantId: z.string().uuid('Invalid Variant ID').optional().nullable(),
@@ -8,6 +18,7 @@ export const checkoutItemSchema = z.object({
     .int('Quantity must be a whole number.')
     .min(1, 'Quantity must be at least 1.')
     .default(1),
+  customizationNote: customizationNoteSchema,
 });
 
 export const shippingAddressSchema = z.object({

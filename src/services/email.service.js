@@ -351,6 +351,11 @@ class EmailServiceClass {
         const optionsLine = optionParts.length
           ? `<div style="font-size: 11px; color: #8A7E72; margin-top: 4px;">${escapeHtml(optionParts.join(' · '))}</div>`
           : '';
+        const trimmedCustomizationNote =
+          typeof item.customizationNote === 'string' ? item.customizationNote.trim() : '';
+        const customizationLine = trimmedCustomizationNote
+          ? `<div style="font-size: 11px; color: #C5A47E; margin-top: 6px; padding-left: 8px; border-left: 2px solid #C5A47E; white-space: pre-line;">Customization request: ${escapeHtml(trimmedCustomizationNote)}</div>`
+          : '';
         const qty = Number(item.quantity) || 1;
         const unitFormatted = formatCurrency(item.unitPrice, currency);
         const lineFormatted = formatCurrency(item.totalPrice, currency);
@@ -359,6 +364,7 @@ class EmailServiceClass {
             <td style="padding: 12px 8px; border-bottom: 1px solid #2B2621; vertical-align: top;">
               <div style="color: #F7F4EE; font-weight: 500; font-size: 13px;">${escapeHtml(item.productName || 'Item')}</div>
               ${optionsLine}
+              ${customizationLine}
             </td>
             <td style="padding: 12px 8px; border-bottom: 1px solid #2B2621; text-align: center; color: #E7DFD5; font-size: 13px; vertical-align: top;">${qty}</td>
             <td style="padding: 12px 8px; border-bottom: 1px solid #2B2621; text-align: right; color: #E7DFD5; font-size: 13px; vertical-align: top; white-space: nowrap;">${escapeHtml(unitFormatted)}</td>
@@ -621,7 +627,12 @@ class EmailServiceClass {
                 .filter(Boolean)
                 .join(', ');
               const qty = Number(item.quantity) || 1;
-              return `- ${item.productName || 'Item'}${opts ? ` (${opts})` : ''} | Qty: ${qty} | Unit: ${formatCurrency(item.unitPrice, currency)} | Line Total: ${formatCurrency(item.totalPrice, currency)}`;
+              const trimmedCustomizationNote =
+                typeof item.customizationNote === 'string' ? item.customizationNote.trim() : '';
+              const baseLine = `- ${item.productName || 'Item'}${opts ? ` (${opts})` : ''} | Qty: ${qty} | Unit: ${formatCurrency(item.unitPrice, currency)} | Line Total: ${formatCurrency(item.totalPrice, currency)}`;
+              return trimmedCustomizationNote
+                ? `${baseLine}\n  Customization request: ${trimmedCustomizationNote}`
+                : baseLine;
             }),
           ]
         : [];

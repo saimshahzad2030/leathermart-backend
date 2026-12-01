@@ -7,6 +7,28 @@ import { EmailService } from './email.service.js';
 import { logger } from '../utils/logger.js';
 import { verifySignedOrderStatusToken } from '../utils/orderLinkToken.js';
 
+const MAX_CUSTOMIZATION_NOTE_LENGTH = 1000;
+
+export function normalizeCustomizationNote(raw) {
+  if (raw === undefined || raw === null) {
+    return null;
+  }
+  if (typeof raw !== 'string') {
+    const err = new Error('Customization note must be a plain-text string.');
+    err.statusCode = 400;
+    err.errorCode = 'ERR_INVALID_CUSTOMIZATION_NOTE';
+    throw err;
+  }
+  const cleaned = raw.replace(/\0/g, '').replace(/\r\n/g, '\n').trim();
+  if (cleaned.length > MAX_CUSTOMIZATION_NOTE_LENGTH) {
+    const err = new Error(`Customization note cannot exceed ${MAX_CUSTOMIZATION_NOTE_LENGTH} characters.`);
+    err.statusCode = 400;
+    err.errorCode = 'ERR_INVALID_CUSTOMIZATION_NOTE';
+    throw err;
+  }
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 class OrderService {
   /**
    * Generates a unique, human-readable luxury order number for AuraAdorn.
@@ -49,11 +71,14 @@ class OrderService {
     const shippingThreshold = Number(settings?.shipping?.freeShippingThreshold ?? 250);
     const standardShippingCost = Number(settings?.shipping?.standardShippingCost ?? 15);
 
-    // Aggregate duplicate (productId, variantId) lines so total requested quantity
-    // is priced and validated against inventory atomically.
+    // Aggregate duplicate (productId, variantId, customizationNote) lines so identical lines merge
+    // cleanly while preserving separate OrderItem records when customization notes differ.
+    // Note: inventoryService.reserveItems() independently aggregates by (productId, variantId)
+    // so combined inventory capacity across split customization lines is still enforced atomically.
     const mergedItemsMap = new Map();
     for (const item of items) {
       const { productId, variantId = null, quantity = 1 } = item;
+      const customizationNote = normalizeCustomizationNote(item.customizationNote);
 
       if (!productId) {
         const err = new Error('Product ID is required for each item.');
@@ -70,7 +95,7 @@ class OrderService {
         throw err;
       }
 
-      const key = `${productId}::${variantId || ''}`;
+      const key = `${productId}::${variantId || ''}::${customizationNote ?? ''}`;
       if (mergedItemsMap.has(key)) {
         mergedItemsMap.get(key).quantity += normalizedQty;
       } else {
@@ -78,6 +103,7 @@ class OrderService {
           productId,
           variantId: variantId || null,
           quantity: normalizedQty,
+          customizationNote,
         });
       }
     }
@@ -86,7 +112,7 @@ class OrderService {
     const validatedItems = [];
 
     for (const item of mergedItemsMap.values()) {
-      const { productId, variantId, quantity } = item;
+      const { productId, variantId, quantity, customizationNote } = item;
 
       // Fetch product with prices, images, and variants (to enforce variant requirement)
       const product = await prisma.product.findUnique({
@@ -163,6 +189,7 @@ class OrderService {
         quantity,
         unitPrice,
         totalPrice: lineTotal,
+        customizationNote: customizationNote ?? null,
       });
     }
 
@@ -249,6 +276,7 @@ class OrderService {
               quantity: item.quantity,
               unitPrice: item.unitPrice,
               totalPrice: item.totalPrice,
+              customizationNote: item.customizationNote ?? null,
             })),
           },
         },
