@@ -39,6 +39,10 @@ describe('Order & PayPal Sandbox Payment System Tests', () => {
     });
 
     it('should calculate EUR checkout totals authoritatively on backend', async () => {
+      vi.spyOn(prisma.siteSetting, 'findUnique').mockResolvedValue({
+        singletonKey: 'global',
+        shipping: { freeShippingThreshold: 250, standardShippingCost: 15 },
+      });
       vi.spyOn(prisma.product, 'findUnique').mockResolvedValue({
         id: sampleProductId,
         sku: 'AVM-BKR-001',
@@ -79,7 +83,7 @@ describe('Order & PayPal Sandbox Payment System Tests', () => {
   });
 
   describe('2. Inventory Reservation & Concurrency', () => {
-    it('should enforce quantity = 1 and reject quantity > 1', async () => {
+    it('should reject invalid quantity < 1 with ERR_INVALID_RESERVATION_QUANTITY', async () => {
       const mockTx = {
         $queryRaw: vi.fn(),
       };
@@ -87,7 +91,7 @@ describe('Order & PayPal Sandbox Payment System Tests', () => {
       await expect(
         inventoryService.reserveItems(
           mockTx,
-          [{ productId: sampleProductId, quantity: 2 }],
+          [{ productId: sampleProductId, quantity: 0 }],
           sampleOrderId
         )
       ).rejects.toMatchObject({
@@ -115,12 +119,12 @@ describe('Order & PayPal Sandbox Payment System Tests', () => {
       });
     });
 
-    it('should detect conflicting active reservations and reject reservation', async () => {
+    it('should reject reservation when conflicting active reservations exhaust available stock', async () => {
       const mockTx = {
         $queryRaw: vi.fn()
           .mockResolvedValueOnce([{ id: sampleProductId, is_in_stock: true, is_published: true, name: 'Product 1' }])
-          .mockResolvedValueOnce([{ id: sampleVariantId, product_id: sampleProductId, in_stock: true }])
-          .mockResolvedValueOnce([{ id: 'res-other', order_id: 'other-order-id', expires_at: new Date(Date.now() + 60000) }]),
+          .mockResolvedValueOnce([{ id: sampleVariantId, product_id: sampleProductId, in_stock: true, stock_quantity: 1 }])
+          .mockResolvedValueOnce([{ id: 'res-other', order_id: 'other-order-id', quantity: 1, expires_at: new Date(Date.now() + 60000) }]),
       };
 
       await expect(
@@ -130,7 +134,7 @@ describe('Order & PayPal Sandbox Payment System Tests', () => {
           sampleOrderId
         )
       ).rejects.toMatchObject({
-        errorCode: 'ERR_STOCK_RESERVED',
+        errorCode: 'ERR_INSUFFICIENT_STOCK',
         statusCode: 409,
       });
     });

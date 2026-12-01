@@ -3,16 +3,34 @@ import { logger } from '../utils/logger.js';
 
 export const RESERVATION_EXPIRY_MINUTES = 20;
 
+function resolveNumericStockCap(variant, product) {
+  const candidates = [
+    variant?.stock_quantity,
+    variant?.stockQuantity,
+    product?.stock_quantity,
+    product?.stockQuantity,
+  ];
+  for (const val of candidates) {
+    if (val !== undefined && val !== null && val !== '') {
+      const parsed = Number(val);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        return Math.floor(parsed);
+      }
+    }
+  }
+  return null;
+}
+
 class InventoryService {
   /**
    * Reserves items atomically within a transaction with rigorous concurrency protection:
-   * 1. Lock product row first (SELECT ... FOR UPDATE).
-   * 2. Lock variant row if variantId is provided (SELECT ... FOR UPDATE).
-   * 3. Verify variantId actually belongs to productId.
-   * 4. Verify product.is_in_stock AND (if applicable) variant.in_stock.
-   * 5. Verify quantity == 1.
-   * 6. Check for conflicting active, unexpired reservations across product and variant levels.
-   * 7. Create ACTIVE reservation with 20 minute expiry.
+   * 1. Validate quantity is a positive integer (>= 1) and aggregate duplicate (productId, variantId) lines.
+   * 2. Lock product row first (SELECT ... FOR UPDATE).
+   * 3. Lock variant row if variantId is provided (SELECT ... FOR UPDATE) and verify ownership.
+   * 4. Verify product.is_published, product.is_in_stock, and (if applicable) variant.in_stock.
+   * 5. When numeric stock capacity is present on the variant/product, enforce
+   *    (active unexpired + consumed reserved quantity) + requested quantity <= available stock.
+   * 6. Create ACTIVE reservation for the requested quantity with 20 minute expiry.
    *
    * @param {import('@prisma/client').Prisma.TransactionClient} tx
    * @param {Array<{productId: string, variantId?: string, quantity?: number}>} items
@@ -23,8 +41,10 @@ class InventoryService {
     const expiresAt = new Date(Date.now() + RESERVATION_EXPIRY_MINUTES * 60 * 1000);
     const createdReservations = [];
 
+    // Aggregate duplicate (productId, variantId) entries so total quantity is checked atomically
+    const aggregatedMap = new Map();
     for (const item of items) {
-      const { productId, variantId, quantity = 1 } = item;
+      const { productId, variantId = null, quantity = 1 } = item;
 
       if (!productId) {
         const err = new Error('Product ID is required for reservation');
@@ -33,12 +53,24 @@ class InventoryService {
         throw err;
       }
 
-      if (quantity !== 1) {
-        const err = new Error('Only 1 unit per item variant can be reserved due to artisan ready-to-wear inventory rules.');
+      const normalizedQty = Number(quantity);
+      if (!Number.isInteger(normalizedQty) || normalizedQty < 1) {
+        const err = new Error('Reservation quantity must be a whole number of at least 1.');
         err.statusCode = 400;
         err.errorCode = 'ERR_INVALID_RESERVATION_QUANTITY';
         throw err;
       }
+
+      const key = `${productId}::${variantId || ''}`;
+      if (aggregatedMap.has(key)) {
+        aggregatedMap.get(key).quantity += normalizedQty;
+      } else {
+        aggregatedMap.set(key, { productId, variantId: variantId || null, quantity: normalizedQty });
+      }
+    }
+
+    for (const item of aggregatedMap.values()) {
+      const { productId, variantId, quantity } = item;
 
       // Step 1: Lock product row first using raw SQL with FOR UPDATE
       const productRows = await tx.$queryRaw`
@@ -105,48 +137,60 @@ class InventoryService {
         }
       }
 
-      // Step 4: Detect conflicting active, unexpired reservations or consumed allocations
-      let conflicts = [];
-      if (variantId) {
-        conflicts = await tx.$queryRaw`
-          SELECT id, order_id, expires_at, status 
-          FROM inventory_reservations 
-          WHERE product_id = ${productId}::uuid 
-            AND (
-              (status = 'ACTIVE' AND expires_at > NOW())
-              OR status = 'CONSUMED'
-            )
-            AND (variant_id = ${variantId}::uuid OR variant_id IS NULL)
-        `;
-      } else {
-        conflicts = await tx.$queryRaw`
-          SELECT id, order_id, expires_at, status 
-          FROM inventory_reservations 
-          WHERE product_id = ${productId}::uuid 
-            AND (
-              (status = 'ACTIVE' AND expires_at > NOW())
-              OR status = 'CONSUMED'
-            )
-        `;
-      }
+      // Step 4: Check active/consumed reservations against numeric stock capacity (when configured)
+      const availableStock = resolveNumericStockCap(variant, product);
+      if (availableStock !== null) {
+        let existingHolds = [];
+        if (variantId) {
+          existingHolds = await tx.$queryRaw`
+            SELECT id, order_id, quantity, expires_at, status 
+            FROM inventory_reservations 
+            WHERE product_id = ${productId}::uuid 
+              AND (
+                (status = 'ACTIVE' AND expires_at > NOW())
+                OR status = 'CONSUMED'
+              )
+              AND (variant_id = ${variantId}::uuid OR variant_id IS NULL)
+              AND order_id != ${orderId}::uuid
+          `;
+        } else {
+          existingHolds = await tx.$queryRaw`
+            SELECT id, order_id, quantity, expires_at, status 
+            FROM inventory_reservations 
+            WHERE product_id = ${productId}::uuid 
+              AND (
+                (status = 'ACTIVE' AND expires_at > NOW())
+                OR status = 'CONSUMED'
+              )
+              AND order_id != ${orderId}::uuid
+          `;
+        }
 
-      if (conflicts && conflicts.length > 0) {
-        const isSelfConflict = conflicts.some((c) => c.order_id === orderId);
-        if (!isSelfConflict) {
-          const err = new Error(`Item "${product.name}" is currently reserved by another customer. Please try again shortly.`);
+        const allocatedQty = (existingHolds || []).reduce(
+          (sum, row) => sum + (Number(row.quantity) || 1),
+          0
+        );
+        const remaining = Math.max(0, availableStock - allocatedQty);
+
+        if (quantity > remaining) {
+          const err = new Error(
+            remaining === 0
+              ? `Item "${product.name}" is currently out of stock or reserved by another customer.`
+              : `Insufficient stock for "${product.name}". Only ${remaining} unit${remaining === 1 ? '' : 's'} available.`
+          );
           err.statusCode = 409;
-          err.errorCode = 'ERR_STOCK_RESERVED';
+          err.errorCode = 'ERR_INSUFFICIENT_STOCK';
           throw err;
         }
       }
 
-      // Step 5: Create ACTIVE reservation
+      // Step 5: Create ACTIVE reservation for the requested quantity
       const reservation = await tx.inventoryReservation.create({
         data: {
           orderId,
           productId,
           variantId: variantId || null,
-          quantity: 1,
+          quantity,
           status: 'ACTIVE',
           expiresAt,
         },

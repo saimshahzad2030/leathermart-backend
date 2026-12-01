@@ -49,11 +49,11 @@ class OrderService {
     const shippingThreshold = Number(settings?.shipping?.freeShippingThreshold ?? 250);
     const standardShippingCost = Number(settings?.shipping?.standardShippingCost ?? 15);
 
-    let subtotal = 0;
-    const validatedItems = [];
-
+    // Aggregate duplicate (productId, variantId) lines so total requested quantity
+    // is priced and validated against inventory atomically.
+    const mergedItemsMap = new Map();
     for (const item of items) {
-      const { productId, variantId, quantity = 1 } = item;
+      const { productId, variantId = null, quantity = 1 } = item;
 
       if (!productId) {
         const err = new Error('Product ID is required for each item.');
@@ -62,12 +62,31 @@ class OrderService {
         throw err;
       }
 
-      if (quantity !== 1) {
-        const err = new Error('Artisan ready-to-wear items can only be ordered 1 per piece.');
+      const normalizedQty = Number(quantity);
+      if (!Number.isInteger(normalizedQty) || normalizedQty < 1) {
+        const err = new Error('Item quantity must be a whole number of at least 1.');
         err.statusCode = 400;
         err.errorCode = 'ERR_INVALID_QUANTITY';
         throw err;
       }
+
+      const key = `${productId}::${variantId || ''}`;
+      if (mergedItemsMap.has(key)) {
+        mergedItemsMap.get(key).quantity += normalizedQty;
+      } else {
+        mergedItemsMap.set(key, {
+          productId,
+          variantId: variantId || null,
+          quantity: normalizedQty,
+        });
+      }
+    }
+
+    let subtotal = 0;
+    const validatedItems = [];
+
+    for (const item of mergedItemsMap.values()) {
+      const { productId, variantId, quantity } = item;
 
       // Fetch product with prices and images
       const product = await prisma.product.findUnique({
@@ -93,6 +112,13 @@ class OrderService {
         throw err;
       }
 
+      if (product.isInStock === false) {
+        const err = new Error(`Product "${product.name}" is currently out of stock.`);
+        err.statusCode = 409;
+        err.errorCode = 'ERR_PRODUCT_OUT_OF_STOCK';
+        throw err;
+      }
+
       let selectedVariant = null;
       if (variantId) {
         if (!product.variants || product.variants.length === 0) {
@@ -102,13 +128,19 @@ class OrderService {
           throw err;
         }
         selectedVariant = product.variants[0];
+        if (selectedVariant.inStock === false) {
+          const err = new Error(`Selected size/color for "${product.name}" is currently out of stock.`);
+          err.statusCode = 409;
+          err.errorCode = 'ERR_VARIANT_OUT_OF_STOCK';
+          throw err;
+        }
       }
 
       // Server-side authoritative price resolution
       const resolvedPricing = PricingService.resolvePrice(product, market);
       const unitPrice = Number(resolvedPricing.effectivePrice);
-      const lineTotal = unitPrice * 1;
-      subtotal += lineTotal;
+      const lineTotal = Math.round(unitPrice * quantity * 100) / 100;
+      subtotal = Math.round((subtotal + lineTotal) * 100) / 100;
 
       validatedItems.push({
         productId: product.id,
@@ -120,7 +152,7 @@ class OrderService {
         color: selectedVariant?.color || 'Classic',
         colorHex: selectedVariant?.colorHex || null,
         productImage: product.images?.[0]?.url || null,
-        quantity: 1,
+        quantity,
         unitPrice,
         totalPrice: lineTotal,
       });
