@@ -1,0 +1,60 @@
+name: Cleanup Expired Inventory Reservations (Staging)
+
+on:
+  schedule:
+    # Runs every 10 minutes to sweep expired ACTIVE reservations to RELEASED.
+    # Note: GitHub Actions only fires scheduled workflows on the repository's default branch.
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cleanup-reservations-staging
+  cancel-in-progress: false
+
+jobs:
+  cleanup-reservations:
+    name: Sweep Expired Reservations
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Invoke staging reservation cleanup endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          CLEANUP_URL: https://leathermart-backend-git-staging-saims-projects-7c693dea.vercel.app/api/v1/internal/cron/cleanup-reservations
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CRON_SECRET}" ]; then
+            echo "::error::CRON_SECRET repository secret is not configured in GitHub Actions."
+            exit 1
+          fi
+
+          BODY_FILE="$(mktemp)"
+          trap 'rm -f "${BODY_FILE}"' EXIT
+
+          HTTP_STATUS="$(
+            curl \
+              --silent \
+              --show-error \
+              --max-time 30 \
+              --request POST \
+              --header "Authorization: Bearer ${CRON_SECRET}" \
+              --header "Accept: application/json" \
+              --output "${BODY_FILE}" \
+              --write-out "%{http_code}" \
+              "${CLEANUP_URL}"
+          )"
+
+          echo "Reservation cleanup endpoint responded with HTTP ${HTTP_STATUS}"
+
+          if [ "${HTTP_STATUS}" -lt 200 ] || [ "${HTTP_STATUS}" -ge 300 ]; then
+            echo "::error::Reservation cleanup failed with HTTP ${HTTP_STATUS}."
+            cat "${BODY_FILE}"
+            echo ""
+            exit 1
+          fi
+
+          cat "${BODY_FILE}"
+          echo ""

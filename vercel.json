@@ -7,11 +7,5 @@
       "source": "/(.*)",
       "destination": "/api/index.js"
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/v1/internal/cron/cleanup-reservations",
-      "schedule": "*/10 * * * *"
-    }
   ]
 }
