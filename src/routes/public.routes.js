@@ -10,6 +10,7 @@ import { ContactController } from '../controllers/contact.controller.js';
 import { NewsletterController } from '../controllers/newsletter.controller.js';
 import { OrderController } from '../controllers/order.controller.js';
 import { PaymentController } from '../controllers/payment.controller.js';
+import { InventoryController } from '../controllers/inventory.controller.js';
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
 import { contactRateLimiter } from '../middlewares/rateLimiter.js';
@@ -112,5 +113,9 @@ router.post('/payments/paypal/webhook', PaymentController.handleWebhook);
 // 10. Stripe Payment & Webhook APIs
 router.post('/payments/stripe/create-checkout-session', validate(createStripeCheckoutSessionSchema), PaymentController.createStripeCheckoutSession);
 router.post('/payments/stripe/webhook', PaymentController.handleStripeWebhook);
+
+// 11. Internal Cron Endpoint (CRON_SECRET authenticated)
+router.get('/internal/cron/cleanup-reservations', InventoryController.cleanupExpiredReservationsCron);
+router.post('/internal/cron/cleanup-reservations', InventoryController.cleanupExpiredReservationsCron);
 
 export default router;

@@ -88,13 +88,13 @@ class OrderService {
     for (const item of mergedItemsMap.values()) {
       const { productId, variantId, quantity } = item;
 
-      // Fetch product with prices and images
+      // Fetch product with prices, images, and variants (to enforce variant requirement)
       const product = await prisma.product.findUnique({
         where: { id: productId },
         include: {
           prices: true,
           images: { orderBy: { sortOrder: 'asc' }, take: 1 },
-          variants: variantId ? { where: { id: variantId } } : false,
+          variants: true,
         },
       });
 
@@ -119,15 +119,23 @@ class OrderService {
         throw err;
       }
 
+      const productVariants = Array.isArray(product.variants) ? product.variants : [];
       let selectedVariant = null;
+      if (productVariants.length > 0 && !variantId) {
+        const err = new Error(`A valid variant selection (size/color) is required for "${product.name}".`);
+        err.statusCode = 400;
+        err.errorCode = 'ERR_VARIANT_REQUIRED';
+        throw err;
+      }
+
       if (variantId) {
-        if (!product.variants || product.variants.length === 0) {
+        selectedVariant = productVariants.find((v) => v.id === variantId) || null;
+        if (!selectedVariant) {
           const err = new Error(`Variant ID ${variantId} does not belong to Product ${productId}.`);
           err.statusCode = 400;
           err.errorCode = 'ERR_VARIANT_PRODUCT_MISMATCH';
           throw err;
         }
-        selectedVariant = product.variants[0];
         if (selectedVariant.inStock === false) {
           const err = new Error(`Selected size/color for "${product.name}" is currently out of stock.`);
           err.statusCode = 409;

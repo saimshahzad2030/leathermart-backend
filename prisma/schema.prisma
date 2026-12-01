@@ -106,9 +106,11 @@ model Product {
   isFeatured       Boolean?  @default(false) @map("is_featured")
   isBestseller     Boolean?  @default(false) @map("is_bestseller")
   isNewArrival     Boolean?  @default(false) @map("is_new_arrival")
-  isPublished      Boolean?  @default(true) @map("is_published")
-  isInStock        Boolean   @default(true) @map("is_in_stock")
-  sortOrder        Int?      @default(0) @map("sort_order")
+  isPublished       Boolean?  @default(true) @map("is_published")
+  isInStock         Boolean   @default(true) @map("is_in_stock")
+  stockQuantity     Int?      @map("stock_quantity")
+  lowStockThreshold Int       @default(3) @map("low_stock_threshold")
+  sortOrder         Int?      @default(0) @map("sort_order")
   rating           Decimal?  @default(5.00) @db.Decimal(3, 2)
   reviewCount      Int?      @default(0) @map("review_count")
   specifications   String[]  @default([])
@@ -130,8 +132,9 @@ model Product {
   colorAssignments  ProductColorAssignment[]
   policyAssignments ProductPolicyAssignment[]
   navigationItems   NavigationItem[]
-  orderItems        OrderItem[]
-  reservations      InventoryReservation[]
+  orderItems         OrderItem[]
+  reservations       InventoryReservation[]
+  inventoryMovements InventoryMovement[]
 
   @@index([categorySlug])
   @@index([collectionId])
@@ -170,13 +173,16 @@ model ProductVariant {
   size          String   @db.VarChar(30)
   color         String   @db.VarChar(50)
   colorHex      String   @map("color_hex") @db.VarChar(10)
-  inStock       Boolean  @default(true) @map("in_stock")
-  priceOverride Decimal? @map("price_override") @db.Decimal(10, 2)
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  inStock           Boolean  @default(true) @map("in_stock")
+  stockQuantity     Int?     @map("stock_quantity")
+  lowStockThreshold Int      @default(3) @map("low_stock_threshold")
+  priceOverride     Decimal? @map("price_override") @db.Decimal(10, 2)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  orderItems   OrderItem[]
-  reservations InventoryReservation[]
+  product            Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems         OrderItem[]
+  reservations       InventoryReservation[]
+  inventoryMovements InventoryMovement[]
 
   @@index([productId])
   @@map("product_variants")
@@ -765,5 +771,36 @@ model InventoryReservation {
   @@index([orderId])
   @@index([productId, variantId])
   @@index([status, expiresAt])
+  @@index([productId, variantId, status, expiresAt])
   @@map("inventory_reservations")
+}
+
+enum InventoryMovementType {
+  INITIAL_LOAD
+  ADMIN_ADJUSTMENT
+  SALE_CONSUMED
+  ORDER_REFUND_RESTOCK
+  LATE_RECONCILIATION_CONSUMED
+}
+
+model InventoryMovement {
+  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId     String                @map("product_id") @db.Uuid
+  variantId     String?               @map("variant_id") @db.Uuid
+  orderId       String?               @map("order_id") @db.Uuid
+  type          InventoryMovementType
+  quantityDelta Int                   @map("quantity_delta")
+  previousStock Int?                  @map("previous_stock")
+  newStock      Int                   @map("new_stock")
+  changedBy     String                @map("changed_by") @db.VarChar(150)
+  note          String?               @db.Text
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  product Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([productId, variantId, createdAt])
+  @@index([orderId])
+  @@index([type])
+  @@map("inventory_movements")
 }

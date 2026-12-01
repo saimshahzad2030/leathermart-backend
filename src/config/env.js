@@ -115,6 +115,11 @@ export const env = {
   SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || process.env.BUSINESS_CONTACT_EMAIL || 'concierge@auraadorn.com',
   isEmailConfigured: Boolean(process.env.RESEND_API_KEY),
 
+  // Inventory Management Configuration
+  // Keep false until all active SKUs have verified numeric stockQuantity entered by SUPER_ADMIN.
+  INVENTORY_STRICT_NUMERIC: (process.env.INVENTORY_STRICT_NUMERIC || 'false').toLowerCase() === 'true',
+  CRON_SECRET: process.env.CRON_SECRET || '',
+
   // Environment checks
   isDev: (process.env.NODE_ENV || 'development') === 'development',
   isTest: (process.env.NODE_ENV || '') === 'test',

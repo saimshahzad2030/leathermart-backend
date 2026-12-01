@@ -807,8 +807,11 @@ export const ProductService = {
       prisma.product.count({ where }),
     ]);
 
+    const mappedProducts = products.map((p) => mapProduct(p, market));
+    const enrichedProducts = await this.enrichProductsWithLiveStock(mappedProducts);
+
     return {
-      products: products.map((p) => mapProduct(p, market)),
+      products: enrichedProducts,
       pagination: {
         currentPage: page,
         totalPages: Math.ceil(totalCount / limit) || 1,
@@ -866,8 +869,9 @@ export const ProductService = {
         throw notFound;
       }
 
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawCached.product, normMarket)]);
       const mapped = {
-        ...mapProduct(rawCached.product, normMarket),
+        ...enrichedProduct,
         relatedProducts: rawCached.related.map((p) => mapProduct(p, normMarket)),
       };
       productDetailsCache.set(cacheKey, { data: mapped, timestamp: now });
@@ -893,8 +897,9 @@ export const ProductService = {
         timestamp: now,
       });
 
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawProduct, normMarket)]);
       const mapped = {
-        ...mapProduct(rawProduct, normMarket),
+        ...enrichedProduct,
         relatedProducts: rawRelated.map((p) => mapProduct(p, normMarket)),
       };
 
@@ -929,8 +934,9 @@ export const ProductService = {
       }
 
       const related = await this.getRelatedProducts(product.id, product.categorySlug, 4, normMarket);
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(product, normMarket)]);
       const fallbackResult = {
-        ...mapProduct(product, normMarket),
+        ...enrichedProduct,
         relatedProducts: related,
       };
 
@@ -1420,31 +1426,100 @@ export const ProductService = {
             }
           }
 
-          // 3. Variants update with inStock boolean
+          // Prevent boolean/numeric stock drift: if numeric stockQuantity is initialized on the product,
+          // derive isInStock from stockQuantity > 0 instead of trusting client-supplied boolean toggles.
+          const currentProdMeta = await tx.product.findUnique({
+            where: { id },
+            select: { stockQuantity: true },
+          });
+          if (currentProdMeta && currentProdMeta.stockQuantity !== null && currentProdMeta.stockQuantity !== undefined) {
+            updates.isInStock = currentProdMeta.stockQuantity > 0;
+          }
+
+          // 3. In-place variant upserts (preserves variant UUIDs and FK references)
           if (data.variants && Array.isArray(data.variants)) {
-            await tx.productVariant.deleteMany({ where: { productId: id } });
-            if (data.variants.length > 0) {
-              await tx.productVariant.createMany({
-                data: data.variants.map((v) => {
-                  const inStock = v.inStock !== undefined
-                    ? Boolean(v.inStock)
-                    : v.in_stock !== undefined
-                      ? Boolean(v.in_stock)
-                      : v.stock !== undefined && v.stock !== null
-                        ? Number(v.stock) > 0
+            const existingVariants = await tx.productVariant.findMany({
+              where: { productId: id },
+            });
+            const existingById = new Map(existingVariants.map((ev) => [ev.id, ev]));
+            const existingBySku = new Map(existingVariants.map((ev) => [ev.sku, ev]));
+            const retainedIds = new Set();
+
+            for (const v of data.variants) {
+              const matched =
+                (v.id && existingById.get(v.id)) ||
+                (v.sku && existingBySku.get(v.sku)) ||
+                null;
+
+              // When numeric stockQuantity is initialized on a variant, derive inStock strictly from stockQuantity > 0
+              const hasNumericVariantStock =
+                matched && matched.stockQuantity !== null && matched.stockQuantity !== undefined;
+              const inStock = hasNumericVariantStock
+                ? matched.stockQuantity > 0
+                : v.inStock !== undefined
+                  ? Boolean(v.inStock)
+                  : v.in_stock !== undefined
+                    ? Boolean(v.in_stock)
+                    : v.stock !== undefined && v.stock !== null
+                      ? Number(v.stock) > 0
+                      : matched
+                        ? matched.inStock
                         : true;
 
-                  return {
+              if (matched) {
+                retainedIds.add(matched.id);
+                await tx.productVariant.update({
+                  where: { id: matched.id },
+                  data: {
+                    sku: v.sku,
+                    size: v.size,
+                    color: v.color,
+                    colorHex: v.colorHex || matched.colorHex || '#000000',
+                    inStock,
+                    priceOverride: v.priceOverride !== undefined && v.priceOverride !== null && v.priceOverride !== ''
+                      ? Number(v.priceOverride)
+                      : null,
+                  },
+                });
+              } else {
+                const createdVariant = await tx.productVariant.create({
+                  data: {
                     productId: id,
                     sku: v.sku,
                     size: v.size,
                     color: v.color,
                     colorHex: v.colorHex || '#000000',
                     inStock,
-                    priceOverride: v.priceOverride ? Number(v.priceOverride) : null,
-                  };
-                }),
-              });
+                    priceOverride: v.priceOverride !== undefined && v.priceOverride !== null && v.priceOverride !== ''
+                      ? Number(v.priceOverride)
+                      : null,
+                  },
+                });
+                retainedIds.add(createdVariant.id);
+              }
+            }
+
+            // Safely remove only variants that have NO historical or active references
+            const removedVariants = existingVariants.filter((ev) => !retainedIds.has(ev.id));
+            for (const rv of removedVariants) {
+              const [orderRefCount, reservationRefCount, movementRefCount] = await Promise.all([
+                tx.orderItem.count({ where: { variantId: rv.id } }),
+                tx.inventoryReservation.count({ where: { variantId: rv.id } }),
+                tx.inventoryMovement?.count
+                  ? tx.inventoryMovement.count({ where: { variantId: rv.id } })
+                  : Promise.resolve(0),
+              ]);
+
+              if (orderRefCount > 0 || reservationRefCount > 0 || movementRefCount > 0) {
+                const err = new Error(
+                  `Cannot delete variant "${rv.sku}" because it has existing order, reservation, or inventory history references.`
+                );
+                err.statusCode = HTTP_STATUS.CONFLICT;
+                err.errorCode = 'ERR_VARIANT_IN_USE';
+                throw err;
+              }
+
+              await tx.productVariant.delete({ where: { id: rv.id } });
             }
           }
 
@@ -1576,7 +1651,120 @@ export const ProductService = {
     }
   },
 
+  /**
+   * Migration-safe live numeric stock enrichment for public product payloads.
+   * - Populates stockQuantity, lowStockThreshold, and availableStock = MAX(0, stockQuantity - activeUnexpiredReserved).
+   * - Uses variant stock exclusively for variant products, and product stock only for non-variant products.
+   * - Gracefully degrades (no-op) on pre-migration databases where stock_quantity does not yet exist.
+   */
+  async enrichProductsWithLiveStock(mappedProducts) {
+    if (!Array.isArray(mappedProducts) || mappedProducts.length === 0) {
+      return mappedProducts;
+    }
+
+    const productIds = mappedProducts.map((p) => p.id).filter(Boolean);
+    if (productIds.length === 0) return mappedProducts;
+
+    try {
+      const [stockRows, variantStockRows, activeReservations] = await Promise.all([
+        prisma.product.findMany({
+          where: { id: { in: productIds } },
+          select: { id: true, stockQuantity: true, lowStockThreshold: true, isInStock: true },
+        }),
+        prisma.productVariant.findMany({
+          where: { productId: { in: productIds } },
+          select: { id: true, productId: true, stockQuantity: true, lowStockThreshold: true, inStock: true },
+        }),
+        prisma.inventoryReservation.findMany({
+          where: {
+            productId: { in: productIds },
+            status: 'ACTIVE',
+            expiresAt: { gt: new Date() },
+          },
+          select: { productId: true, variantId: true, quantity: true },
+        }),
+      ]);
+
+      const prodStockMap = new Map(stockRows.map((r) => [r.id, r]));
+      const varStockMap = new Map(variantStockRows.map((r) => [r.id, r]));
+      const reservedMap = new Map();
+      for (const r of activeReservations) {
+        const key = `${r.productId || ''}::${r.variantId || ''}`;
+        reservedMap.set(key, (reservedMap.get(key) || 0) + (Number(r.quantity) || 1));
+      }
+
+      return mappedProducts.map((p) => {
+        const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
+        if (hasVariants) {
+          const enrichedVariants = p.variants.map((v) => {
+            const dbVar = varStockMap.get(v.id);
+            const onHand = dbVar?.stockQuantity ?? v.stockQuantity ?? null;
+            const threshold = dbVar?.lowStockThreshold ?? v.lowStockThreshold ?? 3;
+            const reserved = reservedMap.get(`${p.id}::${v.id}`) || 0;
+            const availableStock = onHand === null ? null : Math.max(0, onHand - reserved);
+            const inStock = availableStock !== null ? availableStock > 0 : Boolean(v.inStock);
+            return {
+              ...v,
+              stockQuantity: onHand,
+              availableStock,
+              lowStockThreshold: threshold,
+              inStock,
+            };
+          });
+          const allInitialized = enrichedVariants.every((v) => v.availableStock !== null);
+          const totalAvailable = allInitialized
+            ? enrichedVariants.reduce((sum, v) => sum + Math.max(0, v.availableStock), 0)
+            : null;
+          return {
+            ...p,
+            variants: enrichedVariants,
+            stockQuantity: null,
+            availableStock: totalAvailable,
+            inStock: Boolean(p.isInStock) && enrichedVariants.some((v) => v.inStock),
+          };
+        }
+
+        const dbProd = prodStockMap.get(p.id);
+        const onHand = dbProd?.stockQuantity ?? p.stockQuantity ?? null;
+        const threshold = dbProd?.lowStockThreshold ?? p.lowStockThreshold ?? 3;
+        const reserved = reservedMap.get(`${p.id}::`) || 0;
+        const availableStock = onHand === null ? null : Math.max(0, onHand - reserved);
+        const inStock = availableStock !== null ? availableStock > 0 : Boolean(p.inStock);
+        return {
+          ...p,
+          stockQuantity: onHand,
+          availableStock,
+          lowStockThreshold: threshold,
+          inStock,
+        };
+      });
+    } catch {
+      // Pre-migration database or mocked test without stock_quantity column: return mappedProducts safely
+      return mappedProducts;
+    }
+  },
+
   async deleteProduct(id) {
+    // Protect historical orders, active reservations, and immutable inventory audit ledger
+    const [orderRefCount, activeReservationCount, movementRefCount] = await Promise.all([
+      prisma.orderItem.count({ where: { productId: id } }),
+      prisma.inventoryReservation.count({
+        where: { productId: id, status: 'ACTIVE', expiresAt: { gt: new Date() } },
+      }),
+      prisma.inventoryMovement?.count
+        ? prisma.inventoryMovement.count({ where: { productId: id } })
+        : Promise.resolve(0),
+    ]);
+
+    if (orderRefCount > 0 || activeReservationCount > 0 || movementRefCount > 0) {
+      const err = new Error(
+        'Cannot delete a product that has historical orders, active reservations, or inventory movement history. Unpublish the product instead.'
+      );
+      err.statusCode = HTTP_STATUS.CONFLICT;
+      err.errorCode = 'ERR_PRODUCT_IN_USE';
+      throw err;
+    }
+
     const existingImages = await prisma.productImage.findMany({
       where: { productId: id },
     });

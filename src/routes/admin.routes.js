@@ -12,7 +12,9 @@ import { NavigationController } from '../controllers/navigation.controller.js';
 import { MediaController } from '../controllers/media.controller.js';
 import { ContactController } from '../controllers/contact.controller.js';
 import { OrderController } from '../controllers/order.controller.js';
+import { InventoryController } from '../controllers/inventory.controller.js';
 import { updateOrderStatusSchema } from '../validators/order.validator.js';
+import { adjustStockSchema, restockOrderSchema } from '../validators/inventory.validator.js';
 
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
@@ -637,6 +639,34 @@ router.patch(
   authorize(ROLES.SUPER_ADMIN),
   validate(updateOrderStatusSchema),
   OrderController.updateOrderStatus
+);
+router.post(
+  '/orders/:id/restock',
+  authorize(ROLES.SUPER_ADMIN),
+  validate(restockOrderSchema),
+  InventoryController.restockOrder
+);
+
+// ==========================================
+// 10. Numeric Inventory Management (Strict RBAC)
+// - SUPER_ADMIN: view & edit/adjust/restock
+// - STORE_MANAGER & CONTENT_EDITOR: view-only
+// ==========================================
+router.get(
+  '/inventory',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  InventoryController.getInventoryOverview
+);
+router.get(
+  '/inventory/movements',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  InventoryController.getInventoryMovements
+);
+router.patch(
+  '/inventory/adjust',
+  authorize(ROLES.SUPER_ADMIN),
+  validate(adjustStockSchema),
+  InventoryController.adjustStock
 );
 
 export default router;
