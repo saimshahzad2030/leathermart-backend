@@ -949,6 +949,8 @@ class PaymentService {
       return { status: 'already_processed', eventId };
     }
 
+    let postCommitNotification = null;
+
     try {
       await prisma.$transaction(async (tx) => {
         // Concurrency serialization via row lock on webhook event record
@@ -1143,6 +1145,15 @@ class PaymentService {
                   note: historyNote,
                 },
               });
+
+              postCommitNotification = {
+                order: {
+                  ...targetOrder,
+                  paymentStatus: 'PAID',
+                  orderStatus: newOrderStatus,
+                },
+                eventType: 'STRIPE_PAYMENT_SUCCESS',
+              };
             } else {
               // Delayed asynchronous payment (session complete but payment_status === 'unpaid')
               // Keep orderStatus PENDING; do NOT initiate fulfillment
@@ -1302,6 +1313,15 @@ class PaymentService {
                   note: historyNote,
                 },
               });
+
+              postCommitNotification = {
+                order: {
+                  ...targetOrder,
+                  paymentStatus: 'PAID',
+                  orderStatus: newOrderStatus,
+                },
+                eventType: 'STRIPE_PAYMENT_SUCCESS',
+              };
             }
             break;
           }
@@ -1392,6 +1412,15 @@ class PaymentService {
                       note: `Asynchronous payment failed for session ${sessionId}: bank debit rejected. Order cancelled.`,
                     },
                   });
+
+                  postCommitNotification = {
+                    order: {
+                      ...targetOrder,
+                      paymentStatus: 'FAILED',
+                      orderStatus: 'CANCELLED',
+                    },
+                    eventType: 'STRIPE_PAYMENT_FAILED',
+                  };
                 }
               } else {
                 logger.info('Asynchronous payment failed for session, but order has another active payment attempt; preserving order and reservation', {
@@ -1496,6 +1525,25 @@ class PaymentService {
           },
         });
       });
+
+      // Non-blocking, idempotent post-commit Stripe payment email dispatch
+      if (postCommitNotification?.order) {
+        try {
+          if (postCommitNotification.eventType === 'STRIPE_PAYMENT_FAILED') {
+            await EmailService.sendPaymentFailureNotification(
+              postCommitNotification.order,
+              postCommitNotification.eventType
+            );
+          } else {
+            await EmailService.sendPaymentNotification(
+              postCommitNotification.order,
+              postCommitNotification.eventType
+            );
+          }
+        } catch (emailErr) {
+          logger.warn('Non-fatal: Failed to send Stripe payment notification email', { error: emailErr.message });
+        }
+      }
 
       return { status: 'processed', eventId };
     } catch (processErr) {

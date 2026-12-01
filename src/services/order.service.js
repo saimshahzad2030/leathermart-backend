@@ -5,6 +5,7 @@ import { SettingsService } from './settings.service.js';
 import { inventoryService } from './inventory.service.js';
 import { EmailService } from './email.service.js';
 import { logger } from '../utils/logger.js';
+import { verifySignedOrderStatusToken } from '../utils/orderLinkToken.js';
 
 class OrderService {
   /**
@@ -233,9 +234,13 @@ class OrderService {
       return order;
     });
 
-    // Send order confirmation / initiated email notification
+    // Send order confirmation / initiated email notification with tracking link (non-blocking)
     try {
-      await EmailService.sendOrderNotification?.(createdOrder, 'ORDER_PENDING');
+      await EmailService.sendOrderStatusLink({
+        order: createdOrder,
+        rawAccessToken: rawToken,
+        eventType: 'ORDER_CREATED',
+      });
     } catch (e) {
       logger.warn('Non-fatal: Failed to send order initiated notification', { error: e.message });
     }
@@ -276,6 +281,12 @@ class OrderService {
           },
         },
         statusHistory: {
+          where: {
+            OR: [
+              { changedBy: null },
+              { changedBy: { not: 'email_service' } },
+            ],
+          },
           select: {
             previousStatus: true,
             newStatus: true,
@@ -286,7 +297,10 @@ class OrderService {
       },
     });
 
-    if (!order || order.accessTokenHash !== tokenHash) {
+    const isRawTokenValid = Boolean(order && order.accessTokenHash === tokenHash);
+    const isSignedLinkValid = Boolean(order && !isRawTokenValid && verifySignedOrderStatusToken(rawToken, order));
+
+    if (!order || (!isRawTokenValid && !isSignedLinkValid)) {
       const err = new Error('Order not found or invalid access credentials.');
       err.statusCode = 404;
       err.errorCode = 'ERR_ORDER_NOT_FOUND';
