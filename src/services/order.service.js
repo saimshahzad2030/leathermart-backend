@@ -9,6 +9,44 @@ import { verifySignedOrderStatusToken } from '../utils/orderLinkToken.js';
 
 const MAX_CUSTOMIZATION_NOTE_LENGTH = 1000;
 
+const SIZE_CANONICAL_GROUPS = [
+  ['xs', 'extra small', '44', '44 (eu xs)', 'eu 44'],
+  ['s', 'small', '46', '46 (eu s)', 'eu 46'],
+  ['m', 'medium', '48', '48 (eu m)', 'eu 48'],
+  ['l', 'large', '50', '50 (eu l)', 'eu 50'],
+  ['xl', 'extra large', '52', '52 (eu xl)', 'eu 52'],
+  ['xxl', '2xl', 'extra extra large', '54', '54 (eu xxl)', 'eu 54'],
+];
+
+function canonicalSizeGroup(raw) {
+  const norm = String(raw || '').trim().toLowerCase();
+  if (!norm) return '';
+  for (let i = 0; i < SIZE_CANONICAL_GROUPS.length; i++) {
+    if (SIZE_CANONICAL_GROUPS[i].includes(norm)) return `group:${i}`;
+  }
+  return norm;
+}
+
+export function variantSizeMatches(variantSize, submittedSize) {
+  if (!submittedSize || typeof submittedSize !== 'string' || !submittedSize.trim()) return true;
+  if (!variantSize) return false;
+  const vNorm = variantSize.trim().toLowerCase();
+  const sNorm = submittedSize.trim().toLowerCase();
+  if (vNorm === sNorm) return true;
+  return canonicalSizeGroup(vNorm) === canonicalSizeGroup(sNorm);
+}
+
+export function variantColorMatches(variantColor, submittedColor) {
+  if (!submittedColor || typeof submittedColor !== 'string' || !submittedColor.trim()) return true;
+  if (!variantColor) return false;
+  const vNorm = variantColor.trim().toLowerCase();
+  const sNorm = submittedColor.trim().toLowerCase();
+  if (vNorm === sNorm) return true;
+  const vTokens = vNorm.split(/[\s/-]+/).filter((t) => t.length >= 3);
+  const sTokens = sNorm.split(/[\s/-]+/).filter((t) => t.length >= 3);
+  return vTokens.some((t) => sTokens.includes(t));
+}
+
 export function normalizeCustomizationNote(raw) {
   if (raw === undefined || raw === null) {
     return null;
@@ -77,7 +115,7 @@ class OrderService {
     // so combined inventory capacity across split customization lines is still enforced atomically.
     const mergedItemsMap = new Map();
     for (const item of items) {
-      const { productId, variantId = null, quantity = 1 } = item;
+      const { productId, variantId = null, size = null, color = null, quantity = 1 } = item;
       const customizationNote = normalizeCustomizationNote(item.customizationNote);
 
       if (!productId) {
@@ -102,6 +140,8 @@ class OrderService {
         mergedItemsMap.set(key, {
           productId,
           variantId: variantId || null,
+          size: typeof size === 'string' && size.trim() ? size.trim() : null,
+          color: typeof color === 'string' && color.trim() ? color.trim() : null,
           quantity: normalizedQty,
           customizationNote,
         });
@@ -112,7 +152,7 @@ class OrderService {
     const validatedItems = [];
 
     for (const item of mergedItemsMap.values()) {
-      const { productId, variantId, quantity, customizationNote } = item;
+      const { productId, variantId, size: submittedSize, color: submittedColor, quantity, customizationNote } = item;
 
       // Fetch product with prices, images, and variants (to enforce variant requirement)
       const product = await prisma.product.findUnique({
@@ -166,6 +206,17 @@ class OrderService {
           const err = new Error(`Selected size/color for "${product.name}" is currently out of stock.`);
           err.statusCode = 409;
           err.errorCode = 'ERR_VARIANT_OUT_OF_STOCK';
+          throw err;
+        }
+        if (
+          !variantSizeMatches(selectedVariant.size, submittedSize) ||
+          !variantColorMatches(selectedVariant.color, submittedColor)
+        ) {
+          const err = new Error(
+            `Selected size/color (${submittedSize || selectedVariant.size} / ${submittedColor || selectedVariant.color}) does not match variant "${selectedVariant.sku}" (${selectedVariant.size} / ${selectedVariant.color}).`
+          );
+          err.statusCode = 400;
+          err.errorCode = 'ERR_VARIANT_OPTION_MISMATCH';
           throw err;
         }
       }

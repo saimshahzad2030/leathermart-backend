@@ -13,6 +13,8 @@ export const customizationNoteSchema = z
 export const checkoutItemSchema = z.object({
   productId: z.string().uuid('Invalid Product ID'),
   variantId: z.string().uuid('Invalid Variant ID').optional().nullable(),
+  size: z.string().trim().max(50).optional().nullable(),
+  color: z.string().trim().max(50).optional().nullable(),
   quantity: z.coerce
     .number()
     .int('Quantity must be a whole number.')
