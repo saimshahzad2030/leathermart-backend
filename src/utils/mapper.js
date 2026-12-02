@@ -57,13 +57,23 @@ export function mapProduct(p, market = 'GLOBAL') {
 
   const rawVariants = p.variants || p.product_variants || [];
   const variants = rawVariants.map((v) => {
-    const inStock = v.inStock !== undefined
-      ? Boolean(v.inStock)
-      : v.in_stock !== undefined
-        ? Boolean(v.in_stock)
-        : v.stock !== undefined && v.stock !== null
-          ? Number(v.stock) > 0
-          : true;
+    const rawStockQty = v.stockQuantity ?? v.stock_quantity;
+    const stockQuantity = rawStockQty !== undefined && rawStockQty !== null ? Number(rawStockQty) : null;
+    const rawAvailable = v.availableStock ?? v.available_stock;
+    const availableStock = rawAvailable !== undefined && rawAvailable !== null
+      ? Number(rawAvailable)
+      : stockQuantity;
+    const lowStockThreshold = Number(v.lowStockThreshold ?? v.low_stock_threshold ?? 3);
+
+    const inStock = stockQuantity !== null
+      ? stockQuantity > 0
+      : v.inStock !== undefined
+        ? Boolean(v.inStock)
+        : v.in_stock !== undefined
+          ? Boolean(v.in_stock)
+          : v.stock !== undefined && v.stock !== null
+            ? Number(v.stock) > 0
+            : true;
 
     return {
       id: v.id,
@@ -72,6 +82,9 @@ export function mapProduct(p, market = 'GLOBAL') {
       color: v.color,
       colorHex: v.colorHex ?? v.color_hex,
       inStock,
+      stockQuantity,
+      availableStock,
+      lowStockThreshold,
       priceOverride: (v.priceOverride ?? v.price_override) ? Number(v.priceOverride ?? v.price_override) : undefined,
     };
   });
@@ -160,6 +173,17 @@ export function mapProduct(p, market = 'GLOBAL') {
   // Resolve pricing for requested market
   const resolvedPrice = PricingService.resolvePrice(p, market);
 
+  // Product-level stock fields (authoritative only when product has 0 variants)
+  const rawProdStock = p.stockQuantity ?? p.stock_quantity;
+  const productStockQuantity = rawProdStock !== undefined && rawProdStock !== null ? Number(rawProdStock) : null;
+  const productLowStockThreshold = Number(p.lowStockThreshold ?? p.low_stock_threshold ?? 3);
+  const rawProdAvailable = p.availableStock ?? p.available_stock;
+  const productAvailableStock = variants.length > 0
+    ? (variants.every((v) => v.availableStock !== null)
+        ? variants.reduce((sum, v) => sum + Math.max(0, v.availableStock), 0)
+        : null)
+    : (rawProdAvailable !== undefined && rawProdAvailable !== null ? Number(rawProdAvailable) : productStockQuantity);
+
   // Product-level master stock flag
   const productIsInStock = p.isInStock !== undefined
     ? Boolean(p.isInStock)
@@ -170,7 +194,7 @@ export function mapProduct(p, market = 'GLOBAL') {
   // Overall product stock: available if product-level flag is true AND (if variants exist, at least one variant is in stock)
   const isProductInStock = productIsInStock && (variants.length > 0
     ? variants.some((v) => v.inStock)
-    : true);
+    : (productStockQuantity !== null ? productStockQuantity > 0 : true));
 
   return {
     id: p.id,
@@ -196,6 +220,9 @@ export function mapProduct(p, market = 'GLOBAL') {
     isPublished: p.isPublished ?? p.is_published ?? true,
     isInStock: productIsInStock,
     inStock: isProductInStock,
+    stockQuantity: productStockQuantity,
+    availableStock: productAvailableStock,
+    lowStockThreshold: productLowStockThreshold,
     leatherType: p.leatherType || p.leather_type,
     hardware: p.hardware || '',
     lining: p.lining || '',

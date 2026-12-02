@@ -81,6 +81,84 @@ export class ApiResponse {
     });
   }
 
+  /**
+   * Standardized paginated response helper.
+   * Supports both:
+   * 1. Positional arguments:
+   *    ApiResponse.paginated(res, data, pagination, message, statusCode)
+   * 2. Options object:
+   *    ApiResponse.paginated(res, { data, pagination, message, statusCode })
+   *
+   * Automatically normalizes pagination metadata conforming to the project's contract:
+   * - currentPage / page
+   * - pageSize / limit
+   * - totalRecords / totalCount / total
+   * - totalPages
+   * - hasNextPage
+   * - hasPrevPage
+   */
+  static paginated(
+    res,
+    dataOrOptions = [],
+    paginationArg = null,
+    messageArg = 'Resources retrieved successfully',
+    statusCodeArg = HTTP_STATUS.OK
+  ) {
+    let data;
+    let pagination;
+    let message;
+    let statusCode;
+
+    if (
+      dataOrOptions &&
+      typeof dataOrOptions === 'object' &&
+      !Array.isArray(dataOrOptions) &&
+      ('data' in dataOrOptions || 'pagination' in dataOrOptions)
+    ) {
+      data = dataOrOptions.data ?? [];
+      pagination = dataOrOptions.pagination ?? null;
+      message = dataOrOptions.message ?? 'Resources retrieved successfully';
+      statusCode = dataOrOptions.statusCode ?? HTTP_STATUS.OK;
+    } else {
+      data = dataOrOptions ?? [];
+      pagination = paginationArg ?? null;
+      message = messageArg ?? 'Resources retrieved successfully';
+      statusCode = statusCodeArg ?? HTTP_STATUS.OK;
+    }
+
+    let formattedPagination = null;
+    if (pagination && typeof pagination === 'object') {
+      const page = Number(pagination.currentPage ?? pagination.page ?? 1) || 1;
+      const limit = Number(pagination.pageSize ?? pagination.limit ?? 20) || 20;
+      const total = Number(pagination.totalRecords ?? pagination.totalCount ?? pagination.total ?? 0) || 0;
+      const totalPages = Number(pagination.totalPages ?? (limit > 0 ? Math.ceil(total / limit) || 1 : 1)) || 1;
+
+      formattedPagination = {
+        currentPage: page,
+        page,
+        pageSize: limit,
+        limit,
+        totalRecords: total,
+        totalCount: total,
+        total,
+        totalPages,
+        hasNextPage: typeof pagination.hasNextPage === 'boolean'
+          ? pagination.hasNextPage
+          : page < totalPages,
+        hasPrevPage: typeof pagination.hasPrevPage === 'boolean'
+          ? pagination.hasPrevPage
+          : page > 1,
+      };
+    }
+
+    return this.success(res, {
+      data,
+      pagination: formattedPagination,
+      message,
+      statusCode,
+    });
+  }
+
   static error(res, {
     message = 'An unexpected error occurred',
     errors = null,

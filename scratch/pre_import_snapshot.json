@@ -1,0 +1,53 @@
+{
+  "counts": {
+    "products": 5,
+    "variants": 10,
+    "categories": 7,
+    "colors": 7,
+    "sizes": 11,
+    "images": 6,
+    "prices": 15,
+    "colorAssignments": 9,
+    "sizeAssignments": 19,
+    "users": 1,
+    "orders": 4,
+    "orderItems": 4,
+    "orderStatusHistory": 4,
+    "payments": 3,
+    "paymentWebhookEvents": 0,
+    "inventoryReservations": 4
+  },
+  "existingProducts": [
+    {
+      "id": "4760f9c4-5ae3-4a5f-86d6-f1ff92e2680b",
+      "sku": "AVM-BLZ-004",
+      "slug": "italian-leather-blazer",
+      "name": "Italian Leather Blazer"
+    },
+    {
+      "id": "85b32d8f-c38f-4389-a790-c77480e02ea1",
+      "sku": "AVM-AVT-006",
+      "slug": "alpine-merino-aviator",
+      "name": "Alpine Merino Aviator Jacket"
+    },
+    {
+      "id": "c4c2d59c-f586-43ea-9e45-7c3d0d581ee3",
+      "sku": "AVM-ACC-005",
+      "slug": "leather-travel-accessory",
+      "name": "Tuscan Leather Travel Weekender"
+    },
+    {
+      "id": "99ad1955-da9a-4416-b191-2bbc639fe837",
+      "sku": "AVM-BKR-001",
+      "slug": "classic-black-leather-biker-jacket",
+      "name": "Classic Black Leather Biker Jacket"
+    },
+    {
+      "id": "8d8b8fa0-f7e4-4a67-b1ec-84bc9bab6a1d",
+      "sku": "AVM-JKT-4343434",
+      "slug": "classic-black-leather-jacket",
+      "name": "Classic Black Leather Jacket"
+    }
+  ],
+  "timestamp": "2026-11-29T17:19:27.559Z"
+}

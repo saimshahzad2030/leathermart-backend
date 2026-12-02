@@ -1,0 +1,323 @@
+{
+  "counts": {
+    "pre": {
+      "products": 5,
+      "variants": 10,
+      "categories": 7,
+      "colors": 7,
+      "sizes": 11,
+      "images": 6,
+      "prices": 15,
+      "colorAssignments": 9,
+      "sizeAssignments": 19,
+      "users": 1,
+      "orders": 4,
+      "orderItems": 4,
+      "orderStatusHistory": 4,
+      "payments": 3,
+      "paymentWebhookEvents": 0,
+      "inventoryReservations": 4
+    },
+    "post": {
+      "products": 19,
+      "variants": 262,
+      "categories": 10,
+      "colors": 9,
+      "sizes": 13,
+      "images": 213,
+      "prices": 43,
+      "colorAssignments": 51,
+      "sizeAssignments": 103,
+      "users": 1,
+      "orders": 4,
+      "orderItems": 4,
+      "orderStatusHistory": 4,
+      "payments": 3,
+      "paymentWebhookEvents": 0,
+      "inventoryReservations": 4
+    }
+  },
+  "importedProductsSummary": [
+    {
+      "sku": "AVM-M-ABK-01-TG",
+      "slug": "mens-asymmetric-biker-leather-jacket-top-grain",
+      "name": "Men’s Asymmetric Biker Leather Jacket – Premium Top Grain Leather",
+      "priceEur": 950,
+      "variantCount": 18,
+      "imageCount": 15,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front.jpg",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €950",
+        "IT:EUR €950"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-ABK-02-GL",
+      "slug": "mens-asymmetric-biker-leather-jacket-genuine-leather",
+      "name": "Men’s Asymmetric Biker Leather Jacket – Genuine Leather",
+      "priceEur": 720,
+      "variantCount": 18,
+      "imageCount": 15,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front.jpg",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €720",
+        "IT:EUR €720"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-HBK-03-TG",
+      "slug": "mens-hooded-biker-leather-jacket-top-grain",
+      "name": "Men’s Hooded Biker Leather Jacket – Detachable Hood (Top Grain Leather)",
+      "priceEur": 1050,
+      "variantCount": 18,
+      "imageCount": 14,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_ThreeQuarter-1.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €1050",
+        "IT:EUR €1050"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-HBK-04-GL",
+      "slug": "mens-hooded-biker-leather-jacket-genuine-leather",
+      "name": "Men’s Hooded Biker Leather Jacket – Detachable Hood (Genuine Leather)",
+      "priceEur": 780,
+      "variantCount": 18,
+      "imageCount": 15,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Front.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €780",
+        "IT:EUR €780"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-CBK-05-TG",
+      "slug": "mens-asymmetric-classic-biker-jacket-top-grain",
+      "name": "Men’s Asymmetric Classic Biker (Top Grain Leather) Jacket",
+      "priceEur": 980,
+      "variantCount": 18,
+      "imageCount": 18,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/Main.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €980",
+        "IT:EUR €980"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-CBK-06-GL",
+      "slug": "mens-asymmetric-classic-biker-jacket-genuine-leather",
+      "name": "Men’s Asymmetric Classic Biker (Genuine Leather) Jacket",
+      "priceEur": 750,
+      "variantCount": 18,
+      "imageCount": 18,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/Main.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €750",
+        "IT:EUR €750"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-SCL-07-TG",
+      "slug": "mens-classic-shirt-collar-leather-jacket-top-grain",
+      "name": "Men’s Classic Shirt-Collar Leather Jacket (Top Grain Leather)",
+      "priceEur": 890,
+      "variantCount": 18,
+      "imageCount": 13,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_angle-2.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €890",
+        "IT:EUR €890"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-SCL-08-GL",
+      "slug": "mens-classic-shirt-collar-leather-jacket-genuine-leather",
+      "name": "Men’s Classic Shirt-Collar Leather Jacket Genuine Leather",
+      "priceEur": 690,
+      "variantCount": 18,
+      "imageCount": 13,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/black_front-4.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €690",
+        "IT:EUR €690"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-CRB-09-TG",
+      "slug": "mens-cafe-racer-band-collar-leather-jacket-top-grain",
+      "name": "Men’s Cafe Racer Band-Collar Top Grain Leather Jacket",
+      "priceEur": 920,
+      "variantCount": 18,
+      "imageCount": 15,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €920",
+        "IT:EUR €920"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-CRB-10-GL",
+      "slug": "mens-cafe-racer-band-collar-leather-jacket-genuine-leather",
+      "name": "Men’s Cafe Racer Band-Collar Genuine Leather Jacket",
+      "priceEur": 710,
+      "variantCount": 18,
+      "imageCount": 14,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front-4.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €710",
+        "IT:EUR €710"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-BMB-11-TG",
+      "slug": "mens-leather-bomber-jacket-top-grain",
+      "name": "Men’s Leather Bomber Jacket – Ribbed Trim (Top Grain Leather)",
+      "priceEur": 940,
+      "variantCount": 18,
+      "imageCount": 15,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €940",
+        "IT:EUR €940"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-BMB-12-GL",
+      "slug": "mens-leather-bomber-jacket-genuine-leather",
+      "name": "Men’s Leather Bomber Jacket – Ribbed Trim (Genuine Leather)",
+      "priceEur": 730,
+      "variantCount": 18,
+      "imageCount": 14,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ-1.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €730",
+        "IT:EUR €730"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-TRK-13-GL",
+      "slug": "mens-leather-trucker-jacket-genuine-leather",
+      "name": "Men’s Leather Trucker Jacket – Dual Pocket (Genuine Leather)",
+      "priceEur": 760,
+      "variantCount": 18,
+      "imageCount": 14,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/black_front_HQ-1.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €760",
+        "IT:EUR €760"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    },
+    {
+      "sku": "AVM-M-TRK-14-TG",
+      "slug": "mens-leather-trucker-jacket-top-grain",
+      "name": "Men’s Leather Trucker Jacket – Dual Pocket (Top Grain Leather)",
+      "priceEur": 990,
+      "variantCount": 18,
+      "imageCount": 14,
+      "hasSinglePrimaryImage": true,
+      "primaryImageUrl": "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front_HQ-1.png",
+      "hasHoverImage": true,
+      "prices": [
+        "GLOBAL:EUR €990",
+        "IT:EUR €990"
+      ],
+      "sizesCount": 6,
+      "sizes": "S, M, L, XL, 2XL, 3XL",
+      "colorsCount": 3,
+      "colors": "Black, Brown, Tan",
+      "variantPriceOverridesNull": true
+    }
+  ],
+  "timestamp": "2026-11-29T17:34:41.132Z"
+}

@@ -1,0 +1,3422 @@
+{
+  "totalParentProducts": 14,
+  "totalVariations": 252,
+  "totalImages": 207,
+  "targetDatabase": {
+    "projectRef": "vkgxxzwridblughncypm",
+    "host": "aws-0-ap-northeast-2.pooler.supabase.com:6543",
+    "environment": "staging"
+  },
+  "categories": [
+    {
+      "name": "Men's Leather Jackets",
+      "slug": "mens-leather-jackets",
+      "type": "parent"
+    },
+    {
+      "name": "Genuine Leather",
+      "slug": "genuine-leather-mens",
+      "type": "leaf",
+      "parentSlug": "mens-leather-jackets"
+    },
+    {
+      "name": "Top Grain Leather",
+      "slug": "top-grain-leather-mens",
+      "type": "leaf",
+      "parentSlug": "mens-leather-jackets"
+    }
+  ],
+  "sizes": {
+    "reusedExisting": [
+      {
+        "id": "aca02dd4-3387-435d-93e6-262f81379810",
+        "name": "S",
+        "slug": "s"
+      },
+      {
+        "id": "1be3b8fa-d6ef-4e7a-bf0c-6b246a8b8df8",
+        "name": "M",
+        "slug": "m"
+      },
+      {
+        "id": "24c0cd92-84f1-4dd0-b5f4-344707bc0d58",
+        "name": "L",
+        "slug": "l"
+      },
+      {
+        "id": "d443de95-1b8f-4505-bd3b-28e7db2dc3db",
+        "name": "XL",
+        "slug": "xl"
+      }
+    ],
+    "newToCreate": [
+      {
+        "name": "2XL",
+        "slug": "2xl",
+        "sortOrder": 12
+      },
+      {
+        "name": "3XL",
+        "slug": "3xl",
+        "sortOrder": 13
+      }
+    ]
+  },
+  "colors": {
+    "reusedExisting": [
+      {
+        "id": "39847e15-73a2-433e-9293-f7893f5d47f4",
+        "name": "Black",
+        "slug": "black",
+        "hex": "#11100F"
+      }
+    ],
+    "newToCreate": [
+      {
+        "name": "Brown",
+        "slug": "brown",
+        "hex": "#4a2e1b",
+        "sortOrder": 6
+      },
+      {
+        "name": "Tan",
+        "slug": "tan",
+        "hex": "#d2b48c",
+        "sortOrder": 7
+      }
+    ]
+  },
+  "pricingArchitecture": {
+    "primaryPriceField": "Product.price (EUR)",
+    "regionalPrices": [
+      {
+        "regionCode": "GLOBAL",
+        "currency": "EUR"
+      },
+      {
+        "regionCode": "IT",
+        "currency": "EUR"
+      }
+    ],
+    "pkrRecordsCreated": false,
+    "currencyConversionPerformed": false,
+    "variantPriceOverride": null
+  },
+  "products": [
+    {
+      "wcId": "3198",
+      "name": "Men’s Asymmetric Biker Leather Jacket – Premium Top Grain Leather",
+      "sku": "AVM-M-ABK-01-TG",
+      "slug": "mens-asymmetric-biker-leather-jacket-top-grain",
+      "assignedPriceEur": 950,
+      "categorySlug": "top-grain-leather-mens",
+      "categoryLabel": "Top Grain Leather",
+      "leatherType": "100% Premium Top Grain Cowhide Leather",
+      "tagline": "Crafted from 100% premium top-grain leather, this cafe racer biker jacket features a distinctive offset zip detail, padded shoulder panels, and heavy-duty chrom",
+      "description": "Elevate your outerwear collection with our **Men’s Asymmetric Biker Leather Jacket**, meticulously constructed from top-grain real leather. Designed for modern style and extreme longevity, this jacket will age beautifully over time, developing a unique natural patina tailored to your wear.\r\\n\r\\nKey Features:\r\\n* Material: 100% Genuine Top Grain Cowhide Leather.\r\\n* Design Highlights: Sleek cafe racer band collar with snap closure, padded quilted shoulder accents, and an eye-catching decorative offset zipper front detail.\r\\n* Hardware: Rust-resistant, smooth-glide metal zippers on the main closure, slant pockets, and sleeve cuffs.\r\\n* Lining: Soft viscose interior lining for breathable year-round comfort.\r\\n* Pockets: Two secure zippered side hand pockets and two deep inner pockets for phone/wallet.",
+      "imagesCount": 15,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front-1.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_2_Side.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_3_Back.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_4_Side.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_1_Front.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_2_Side.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_3_Back.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_4_Detail.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_1_Front.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_2_Back.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_3_Back.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_4_Detail.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front.jpg",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front-1.jpg",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3199",
+          "sku": "AVM-M-ABK-01-TG-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3200",
+          "sku": "AVM-M-ABK-01-TG-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3201",
+          "sku": "AVM-M-ABK-01-TG-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3202",
+          "sku": "AVM-M-ABK-01-TG-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3203",
+          "sku": "AVM-M-ABK-01-TG-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3204",
+          "sku": "AVM-M-ABK-01-TG-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3205",
+          "sku": "AVM-M-ABK-01-TG-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3206",
+          "sku": "AVM-M-ABK-01-TG-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3207",
+          "sku": "AVM-M-ABK-01-TG-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3208",
+          "sku": "AVM-M-ABK-01-TG-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3209",
+          "sku": "AVM-M-ABK-01-TG-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3210",
+          "sku": "AVM-M-ABK-01-TG-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3211",
+          "sku": "AVM-M-ABK-01-TG-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3212",
+          "sku": "AVM-M-ABK-01-TG-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3213",
+          "sku": "AVM-M-ABK-01-TG-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3214",
+          "sku": "AVM-M-ABK-01-TG-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3215",
+          "sku": "AVM-M-ABK-01-TG-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        },
+        {
+          "wcId": "3216",
+          "sku": "AVM-M-ABK-01-TG-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 950
+        }
+      ]
+    },
+    {
+      "wcId": "3232",
+      "name": "Men’s Asymmetric Biker Leather Jacket – Genuine Leather",
+      "sku": "AVM-M-ABK-02-GL",
+      "slug": "mens-asymmetric-biker-leather-jacket-genuine-leather",
+      "assignedPriceEur": 720,
+      "categorySlug": "genuine-leather-mens",
+      "categoryLabel": "Genuine Leather",
+      "leatherType": "100% Genuine Cowhide Leather",
+      "tagline": "Crafted from 100% premium genuine leather, this cafe racer biker jacket features a distinctive offset zip detail, padded shoulder panels, and heavy-duty chrome ",
+      "description": "Elevate your outerwear collection with our **Men’s Asymmetric Biker Leather Jacket**, meticulously constructed from genuine leather. Designed for modern style and extreme longevity, this jacket will age beautifully over time, developing a unique natural patina tailored to your wear.\r\\n\r\\nKey Features:\r\\n* Material: 100% Genuine Leather.\r\\n* Design Highlights: Sleek cafe racer band collar with snap closure, padded quilted shoulder accents, and an eye-catching decorative offset zipper front detail.\r\\n* Hardware: Rust-resistant, smooth-glide metal zippers on the main closure, slant pockets, and sleeve cuffs.\r\\n* Lining: Soft viscose interior lining for breathable year-round comfort.\r\\n* Pockets: Two secure zippered side hand pockets and two deep inner pockets for phone/wallet.",
+      "imagesCount": 15,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front-1.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_2_Side.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_3_Back.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_4_Side.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_1_Front.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_2_Side.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_3_Back.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_4_Detail.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_1_Front.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_2_Back.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_3_Back.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_4_Detail.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front.jpg",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_1_Front-1.jpg",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3233",
+          "sku": "AVM-M-ABK-02-GL-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3234",
+          "sku": "AVM-M-ABK-02-GL-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3235",
+          "sku": "AVM-M-ABK-02-GL-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3236",
+          "sku": "AVM-M-ABK-02-GL-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3237",
+          "sku": "AVM-M-ABK-02-GL-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3238",
+          "sku": "AVM-M-ABK-02-GL-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3239",
+          "sku": "AVM-M-ABK-02-GL-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3240",
+          "sku": "AVM-M-ABK-02-GL-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3241",
+          "sku": "AVM-M-ABK-02-GL-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3242",
+          "sku": "AVM-M-ABK-02-GL-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3243",
+          "sku": "AVM-M-ABK-02-GL-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3244",
+          "sku": "AVM-M-ABK-02-GL-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3245",
+          "sku": "AVM-M-ABK-02-GL-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3246",
+          "sku": "AVM-M-ABK-02-GL-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3247",
+          "sku": "AVM-M-ABK-02-GL-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3248",
+          "sku": "AVM-M-ABK-02-GL-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3249",
+          "sku": "AVM-M-ABK-02-GL-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        },
+        {
+          "wcId": "3250",
+          "sku": "AVM-M-ABK-02-GL-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 720
+        }
+      ]
+    },
+    {
+      "wcId": "3251",
+      "name": "Men’s Hooded Biker Leather Jacket – Detachable Hood (Top Grain Leather)",
+      "sku": "AVM-M-HBK-03-TG",
+      "slug": "mens-hooded-biker-leather-jacket-top-grain",
+      "assignedPriceEur": 1050,
+      "categorySlug": "top-grain-leather-mens",
+      "categoryLabel": "Top Grain Leather",
+      "leatherType": "100% Premium Top Grain Cowhide Leather",
+      "tagline": "A versatile Top Grain leather biker jacket equipped with a fleece hoodie insert, classic notch lapels, ribbed cuffs, and multi-zippered pocket detailing. Perfec",
+      "description": "Combine urban street style with functional warmth in the Men’s Hooded Biker Top Grain Leather Jacket. Featuring an asymmetric zip front and a layered hood layout, this piece offers a modern multi-layer look without the extra bulk.\r\\n\r\\n2-in-1 Layered Design: Built-in hoodie insert creates a stylish, pre-layered casual aesthetic.\r\\n\r\\nHardware & Accents: Asymmetric zip front, snap-down collar lapels, angled chest zip pocket, and front coin pocket.\r\\n\r\\nFit & Comfort: Ribbed wrist cuffs and an adjustable waist tab structure for an athletic, snug fit.\r\\n\r\\nLining & Storage: Soft interior lining for insulation paired with deep double waist pockets.",
+      "imagesCount": 14,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_ThreeQuarter-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_ThreeQuarter-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Side-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Front-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Back-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Side-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Front-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Back-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_ThreeQuarter-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Side-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Front-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Back-1.png"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_ThreeQuarter-1.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3252",
+          "sku": "AVM-M-HBK-03-TG-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3253",
+          "sku": "AVM-M-HBK-03-TG-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3254",
+          "sku": "AVM-M-HBK-03-TG-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3255",
+          "sku": "AVM-M-HBK-03-TG-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3256",
+          "sku": "AVM-M-HBK-03-TG-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3257",
+          "sku": "AVM-M-HBK-03-TG-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3258",
+          "sku": "AVM-M-HBK-03-TG-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3259",
+          "sku": "AVM-M-HBK-03-TG-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3260",
+          "sku": "AVM-M-HBK-03-TG-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3261",
+          "sku": "AVM-M-HBK-03-TG-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3262",
+          "sku": "AVM-M-HBK-03-TG-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3263",
+          "sku": "AVM-M-HBK-03-TG-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3264",
+          "sku": "AVM-M-HBK-03-TG-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3265",
+          "sku": "AVM-M-HBK-03-TG-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3266",
+          "sku": "AVM-M-HBK-03-TG-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3267",
+          "sku": "AVM-M-HBK-03-TG-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3268",
+          "sku": "AVM-M-HBK-03-TG-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        },
+        {
+          "wcId": "3269",
+          "sku": "AVM-M-HBK-03-TG-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 1050
+        }
+      ]
+    },
+    {
+      "wcId": "3283",
+      "name": "Men’s Hooded Biker Leather Jacket – Detachable Hood (Genuine Leather)",
+      "sku": "AVM-M-HBK-04-GL",
+      "slug": "mens-hooded-biker-leather-jacket-genuine-leather",
+      "assignedPriceEur": 780,
+      "categorySlug": "genuine-leather-mens",
+      "categoryLabel": "Genuine Leather",
+      "leatherType": "100% Genuine Cowhide Leather",
+      "tagline": "A versatile Genuine Leather biker jacket equipped with a fleece hoodie insert, classic notch lapels, ribbed cuffs, and multi-zippered pocket detailing. Perfect ",
+      "description": "Combine urban street style with functional warmth in the Men’s Hooded Biker Genuine Leather Jacket. Featuring an asymmetric zip front and a layered hood layout, this piece offers a modern multi-layer look without the extra bulk.\r\\n\r\\n2-in-1 Layered Design: Built-in hoodie insert creates a stylish, pre-layered casual aesthetic.\r\\n\r\\nHardware & Accents: Asymmetric zip front, snap-down collar lapels, angled chest zip pocket, and front coin pocket.\r\\n\r\\nFit & Comfort: Ribbed wrist cuffs and an adjustable waist tab structure for an athletic, snug fit.\r\\n\r\\nLining & Storage: Soft interior lining for insulation paired with deep double waist pockets.",
+      "imagesCount": 15,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Front.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_ThreeQuarter-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Side-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Front-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Back-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_ThreeQuarter-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Side-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Front-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Back-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_ThreeQuarter-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Side-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Front-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Back-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Front.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_ThreeQuarter-1.png",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3284",
+          "sku": "AVM-M-HBK-04-GL-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3285",
+          "sku": "AVM-M-HBK-04-GL-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3286",
+          "sku": "AVM-M-HBK-04-GL-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3287",
+          "sku": "AVM-M-HBK-04-GL-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3288",
+          "sku": "AVM-M-HBK-04-GL-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3289",
+          "sku": "AVM-M-HBK-04-GL-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3290",
+          "sku": "AVM-M-HBK-04-GL-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3291",
+          "sku": "AVM-M-HBK-04-GL-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3292",
+          "sku": "AVM-M-HBK-04-GL-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3293",
+          "sku": "AVM-M-HBK-04-GL-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3294",
+          "sku": "AVM-M-HBK-04-GL-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3295",
+          "sku": "AVM-M-HBK-04-GL-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3296",
+          "sku": "AVM-M-HBK-04-GL-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3297",
+          "sku": "AVM-M-HBK-04-GL-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3298",
+          "sku": "AVM-M-HBK-04-GL-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3299",
+          "sku": "AVM-M-HBK-04-GL-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3300",
+          "sku": "AVM-M-HBK-04-GL-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        },
+        {
+          "wcId": "3301",
+          "sku": "AVM-M-HBK-04-GL-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 780
+        }
+      ]
+    },
+    {
+      "wcId": "3317",
+      "name": "Men’s Asymmetric Classic Biker (Top Grain Leather) Jacket",
+      "sku": "AVM-M-CBK-05-TG",
+      "slug": "mens-asymmetric-classic-biker-jacket-top-grain",
+      "assignedPriceEur": 980,
+      "categorySlug": "top-grain-leather-mens",
+      "categoryLabel": "Top Grain Leather",
+      "leatherType": "100% Premium Top Grain Cowhide Leather",
+      "tagline": "A modern asymmetric biker jacket crafted from top-grain leather. Features wide lapels with silver snaps, slanted zip pockets, and a front flap button pocket for",
+      "description": "Upgrade your outerwear collection with the Men’s Asymmetric Classic Biker Leather Jacket. Designed with sharp detailing and a clean  tone, this jacket combines motorcycle heritage with modern street fashion.\r\\n\r\\nDesign & Cut: Tailored slim-fit cut with an iconic offset front zipper and broad notch lapels held by snap studs.\r\\n\r\\nFunctional Storage: Equipped with a slanted chest zip pocket, two waist zipper pockets, and a traditional snap-button coin pocket.\r\\n\r\\nSleeve Details: Fitted long sleeves featuring adjustable metallic zipper cuffs.\r\\n\r\\nPremium Lining: Smooth inner lining engineered for comfort and effortless layering over shirts or sweaters.",
+      "imagesCount": 18,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Main.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Angle.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Back-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Detail.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Front-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Side-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Angle-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Back-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Detail.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Front-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Side-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Angle.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Back-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Detail.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Front-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Side-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Main.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Angle.png",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3318",
+          "sku": "AVM-M-CBK-05-TG-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3319",
+          "sku": "AVM-M-CBK-05-TG-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3320",
+          "sku": "AVM-M-CBK-05-TG-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3321",
+          "sku": "AVM-M-CBK-05-TG-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3322",
+          "sku": "AVM-M-CBK-05-TG-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3323",
+          "sku": "AVM-M-CBK-05-TG-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3324",
+          "sku": "AVM-M-CBK-05-TG-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3325",
+          "sku": "AVM-M-CBK-05-TG-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3326",
+          "sku": "AVM-M-CBK-05-TG-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3327",
+          "sku": "AVM-M-CBK-05-TG-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3328",
+          "sku": "AVM-M-CBK-05-TG-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3329",
+          "sku": "AVM-M-CBK-05-TG-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3330",
+          "sku": "AVM-M-CBK-05-TG-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3331",
+          "sku": "AVM-M-CBK-05-TG-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3332",
+          "sku": "AVM-M-CBK-05-TG-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3333",
+          "sku": "AVM-M-CBK-05-TG-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3334",
+          "sku": "AVM-M-CBK-05-TG-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        },
+        {
+          "wcId": "3335",
+          "sku": "AVM-M-CBK-05-TG-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 980
+        }
+      ]
+    },
+    {
+      "wcId": "3354",
+      "name": "Men’s Asymmetric Classic Biker (Genuine Leather) Jacket",
+      "sku": "AVM-M-CBK-06-GL",
+      "slug": "mens-asymmetric-classic-biker-jacket-genuine-leather",
+      "assignedPriceEur": 750,
+      "categorySlug": "genuine-leather-mens",
+      "categoryLabel": "Genuine Leather",
+      "leatherType": "100% Genuine Cowhide Leather",
+      "tagline": "A modern asymmetric biker jacket crafted from genuine leather. Features wide lapels with silver snaps, slanted zip pockets, and a front flap button pocket for a",
+      "description": "Upgrade your outerwear collection with the Men’s Asymmetric Classic Biker Leather Jacket. Designed with sharp detailing and a clean  tone, this jacket combines motorcycle heritage with modern street fashion.\r\\n\r\\nDesign & Cut: Tailored slim-fit cut with an iconic offset front zipper and broad notch lapels held by snap studs.\r\\n\r\\nFunctional Storage: Equipped with a slanted chest zip pocket, two waist zipper pockets, and a traditional snap-button coin pocket.\r\\n\r\\nSleeve Details: Fitted long sleeves featuring adjustable metallic zipper cuffs.\r\\n\r\\nPremium Lining: Smooth inner lining engineered for comfort and effortless layering over shirts or sweaters.",
+      "imagesCount": 18,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Main.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Angle.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Back-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Detail.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Front-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Side-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Angle-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Back-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Detail.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Front-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Brown_Side-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Angle.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Back-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Detail.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Front-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/Tan_Side-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Main.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/Black_Angle.png",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3355",
+          "sku": "AVM-M-CBK-06-GL-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3356",
+          "sku": "AVM-M-CBK-06-GL-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3357",
+          "sku": "AVM-M-CBK-06-GL-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3358",
+          "sku": "AVM-M-CBK-06-GL-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3359",
+          "sku": "AVM-M-CBK-06-GL-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3360",
+          "sku": "AVM-M-CBK-06-GL-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3361",
+          "sku": "AVM-M-CBK-06-GL-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3362",
+          "sku": "AVM-M-CBK-06-GL-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3363",
+          "sku": "AVM-M-CBK-06-GL-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3364",
+          "sku": "AVM-M-CBK-06-GL-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3365",
+          "sku": "AVM-M-CBK-06-GL-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3366",
+          "sku": "AVM-M-CBK-06-GL-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3367",
+          "sku": "AVM-M-CBK-06-GL-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3368",
+          "sku": "AVM-M-CBK-06-GL-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3369",
+          "sku": "AVM-M-CBK-06-GL-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3370",
+          "sku": "AVM-M-CBK-06-GL-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3371",
+          "sku": "AVM-M-CBK-06-GL-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        },
+        {
+          "wcId": "3372",
+          "sku": "AVM-M-CBK-06-GL-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 750
+        }
+      ]
+    },
+    {
+      "wcId": "3373",
+      "name": "Men’s Classic Shirt-Collar Leather Jacket (Top Grain Leather)",
+      "sku": "AVM-M-SCL-07-TG",
+      "slug": "mens-classic-shirt-collar-leather-jacket-top-grain",
+      "assignedPriceEur": 890,
+      "categorySlug": "top-grain-leather-mens",
+      "categoryLabel": "Top Grain Leather",
+      "leatherType": "100% Premium Top Grain Cowhide Leather",
+      "tagline": "A timeless leather jacket featuring a sharp fold-over shirt collar, horizontal chest seam detailing, and side welt pockets. Designed for clean, elegant smart-ca",
+      "description": "Elevate your refined wardrobe with the Men’s Classic Shirt-Collar Leather Jacket. Combining minimalist sophistication with tailored craftsmanship, this jacket offers a polished alternative to aggressive biker styles.\r\\n\r\\nDesign & Collar: Classic fold-over shirt collar with a full front zipper closure and clean structured shoulders.\r\\n\r\\nChest & Seam Detailing: Distinctive horizontal chest stitching across the front creating a sharp, masculine silhouette.\r\\n\r\\nPockets & Storage: Sleek side welt pockets and smooth internal pockets for everyday essentials.\r\\n\r\\nSleeve & Hem: Clean buttoned cuffs with a structured waist hem for an adaptable, modern fit.",
+      "imagesCount": 13,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_angle-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_angle-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_back-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_front-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_side-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_back-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_front-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_side-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_angle-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_back-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_side-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_angle-2.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_angle-1.png",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3387",
+          "sku": "AVM-M-SCL-07-TG-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3388",
+          "sku": "AVM-M-SCL-07-TG-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3389",
+          "sku": "AVM-M-SCL-07-TG-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3390",
+          "sku": "AVM-M-SCL-07-TG-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3391",
+          "sku": "AVM-M-SCL-07-TG-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3392",
+          "sku": "AVM-M-SCL-07-TG-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3393",
+          "sku": "AVM-M-SCL-07-TG-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3394",
+          "sku": "AVM-M-SCL-07-TG-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3395",
+          "sku": "AVM-M-SCL-07-TG-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3396",
+          "sku": "AVM-M-SCL-07-TG-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3397",
+          "sku": "AVM-M-SCL-07-TG-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3398",
+          "sku": "AVM-M-SCL-07-TG-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3399",
+          "sku": "AVM-M-SCL-07-TG-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3400",
+          "sku": "AVM-M-SCL-07-TG-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3401",
+          "sku": "AVM-M-SCL-07-TG-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3402",
+          "sku": "AVM-M-SCL-07-TG-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3403",
+          "sku": "AVM-M-SCL-07-TG-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        },
+        {
+          "wcId": "3404",
+          "sku": "AVM-M-SCL-07-TG-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 890
+        }
+      ]
+    },
+    {
+      "wcId": "3405",
+      "name": "Men’s Classic Shirt-Collar Leather Jacket Genuine Leather",
+      "sku": "AVM-M-SCL-08-GL",
+      "slug": "mens-classic-shirt-collar-leather-jacket-genuine-leather",
+      "assignedPriceEur": 690,
+      "categorySlug": "genuine-leather-mens",
+      "categoryLabel": "Genuine Leather",
+      "leatherType": "100% Genuine Cowhide Leather",
+      "tagline": "A timeless leather jacket featuring a sharp fold-over shirt collar, horizontal chest seam detailing, and side welt pockets. Designed for clean, elegant smart-ca",
+      "description": "Elevate your refined wardrobe with the Men’s Classic Shirt-Collar Leather Jacket. Combining minimalist sophistication with tailored craftsmanship, this jacket offers a polished alternative to aggressive biker styles.\r\\n\r\\nDesign & Collar: Classic fold-over shirt collar with a full front zipper closure and clean structured shoulders.\r\\n\r\\nChest & Seam Detailing: Distinctive horizontal chest stitching across the front creating a sharp, masculine silhouette.\r\\n\r\\nPockets & Storage: Sleek side welt pockets and smooth internal pockets for everyday essentials.\r\\n\r\\nSleeve & Hem: Clean buttoned cuffs with a structured waist hem for an adaptable, modern fit.",
+      "imagesCount": 13,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_front-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_angle-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_back-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_side-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_angle-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_back-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_front-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_side-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_angle-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_back-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_side-3.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_front-4.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_angle-1.png",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3406",
+          "sku": "AVM-M-SCL-08-GL-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3407",
+          "sku": "AVM-M-SCL-08-GL-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3408",
+          "sku": "AVM-M-SCL-08-GL-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3409",
+          "sku": "AVM-M-SCL-08-GL-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3410",
+          "sku": "AVM-M-SCL-08-GL-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3411",
+          "sku": "AVM-M-SCL-08-GL-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3412",
+          "sku": "AVM-M-SCL-08-GL-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3413",
+          "sku": "AVM-M-SCL-08-GL-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3414",
+          "sku": "AVM-M-SCL-08-GL-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3415",
+          "sku": "AVM-M-SCL-08-GL-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3416",
+          "sku": "AVM-M-SCL-08-GL-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3417",
+          "sku": "AVM-M-SCL-08-GL-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3418",
+          "sku": "AVM-M-SCL-08-GL-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3419",
+          "sku": "AVM-M-SCL-08-GL-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3420",
+          "sku": "AVM-M-SCL-08-GL-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3421",
+          "sku": "AVM-M-SCL-08-GL-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3422",
+          "sku": "AVM-M-SCL-08-GL-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        },
+        {
+          "wcId": "3423",
+          "sku": "AVM-M-SCL-08-GL-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 690
+        }
+      ]
+    },
+    {
+      "wcId": "3424",
+      "name": "Men’s Cafe Racer Band-Collar Top Grain Leather Jacket",
+      "sku": "AVM-M-CRB-09-TG",
+      "slug": "mens-cafe-racer-band-collar-leather-jacket-top-grain",
+      "assignedPriceEur": 920,
+      "categorySlug": "top-grain-leather-mens",
+      "categoryLabel": "Top Grain Leather",
+      "leatherType": "100% Premium Top Grain Cowhide Leather",
+      "tagline": "A sleek leather cafe racer jacket featuring a buttoned snap-tab band collar, chest seam accents, and clean side zipper pockets. Designed for a modern, minimalis",
+      "description": "Add sophisticated edge to your wardrobe with the Men’s Cafe Racer Band-Collar Leather Jacket. Built with clean lines and structured proportions, this jacket delivers a sleek profile that layers easily over sweaters and tees alike.\r\\n\r\\nCollar & Silhouette: Mandarin-style band collar with a press-stud fastening and a full front zipper closure.\r\\n\r\\nSeam Detailing: Horizontal yoke stitching across the chest to structure the shoulders and torso.\r\\n\r\\nStorage: Two functional side zipper pockets and concealed inner pockets for essentials.\r\\n\r\\nCuffs & Trim: Clean fitted sleeves with structured hem stitching for a tailored aesthetic.",
+      "imagesCount": 15,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_back-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_front-5.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_side-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_back-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_front-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_side-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_45_degree.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_back-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_side-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree-1.png",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3425",
+          "sku": "AVM-M-CRB-09-TG-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3426",
+          "sku": "AVM-M-CRB-09-TG-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3427",
+          "sku": "AVM-M-CRB-09-TG-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3428",
+          "sku": "AVM-M-CRB-09-TG-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3429",
+          "sku": "AVM-M-CRB-09-TG-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3430",
+          "sku": "AVM-M-CRB-09-TG-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3431",
+          "sku": "AVM-M-CRB-09-TG-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3432",
+          "sku": "AVM-M-CRB-09-TG-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3433",
+          "sku": "AVM-M-CRB-09-TG-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3434",
+          "sku": "AVM-M-CRB-09-TG-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3435",
+          "sku": "AVM-M-CRB-09-TG-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3436",
+          "sku": "AVM-M-CRB-09-TG-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3437",
+          "sku": "AVM-M-CRB-09-TG-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3438",
+          "sku": "AVM-M-CRB-09-TG-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3439",
+          "sku": "AVM-M-CRB-09-TG-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3440",
+          "sku": "AVM-M-CRB-09-TG-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3441",
+          "sku": "AVM-M-CRB-09-TG-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        },
+        {
+          "wcId": "3442",
+          "sku": "AVM-M-CRB-09-TG-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 920
+        }
+      ]
+    },
+    {
+      "wcId": "3457",
+      "name": "Men’s Cafe Racer Band-Collar Genuine Leather Jacket",
+      "sku": "AVM-M-CRB-10-GL",
+      "slug": "mens-cafe-racer-band-collar-leather-jacket-genuine-leather",
+      "assignedPriceEur": 710,
+      "categorySlug": "genuine-leather-mens",
+      "categoryLabel": "Genuine Leather",
+      "leatherType": "100% Genuine Cowhide Leather",
+      "tagline": "A sleek leather cafe racer jacket featuring a buttoned snap-tab band collar, chest seam accents, and clean side zipper pockets. Designed for a modern, minimalis",
+      "description": "Add sophisticated edge to your wardrobe with the Men’s Cafe Racer Band-Collar Leather Jacket. Built with clean lines and structured proportions, this jacket delivers a sleek profile that layers easily over sweaters and tees alike.\r\\n\r\\nCollar & Silhouette: Mandarin-style band collar with a press-stud fastening and a full front zipper closure.\r\\n\r\\nSeam Detailing: Horizontal yoke stitching across the chest to structure the shoulders and torso.\r\\n\r\\nStorage: Two functional side zipper pockets and concealed inner pockets for essentials.\r\\n\r\\nCuffs & Trim: Clean fitted sleeves with structured hem stitching for a tailored aesthetic.",
+      "imagesCount": 14,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_back-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_front-5.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_side-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_back-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_front-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_side-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_45_degree.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_back-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_side-4.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front-4.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree-1.png",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3458",
+          "sku": "AVM-M-CRB-10-GL-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3459",
+          "sku": "AVM-M-CRB-10-GL-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3460",
+          "sku": "AVM-M-CRB-10-GL-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3461",
+          "sku": "AVM-M-CRB-10-GL-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3462",
+          "sku": "AVM-M-CRB-10-GL-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3463",
+          "sku": "AVM-M-CRB-10-GL-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3464",
+          "sku": "AVM-M-CRB-10-GL-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3465",
+          "sku": "AVM-M-CRB-10-GL-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3466",
+          "sku": "AVM-M-CRB-10-GL-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3467",
+          "sku": "AVM-M-CRB-10-GL-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3468",
+          "sku": "AVM-M-CRB-10-GL-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3469",
+          "sku": "AVM-M-CRB-10-GL-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3470",
+          "sku": "AVM-M-CRB-10-GL-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3471",
+          "sku": "AVM-M-CRB-10-GL-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3472",
+          "sku": "AVM-M-CRB-10-GL-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3473",
+          "sku": "AVM-M-CRB-10-GL-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3474",
+          "sku": "AVM-M-CRB-10-GL-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        },
+        {
+          "wcId": "3475",
+          "sku": "AVM-M-CRB-10-GL-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 710
+        }
+      ]
+    },
+    {
+      "wcId": "3476",
+      "name": "Men’s Leather Bomber Jacket – Ribbed Trim (Top Grain Leather)",
+      "sku": "AVM-M-BMB-11-TG",
+      "slug": "mens-leather-bomber-jacket-top-grain",
+      "assignedPriceEur": 940,
+      "categorySlug": "top-grain-leather-mens",
+      "categoryLabel": "Top Grain Leather",
+      "leatherType": "100% Premium Top Grain Cowhide Leather",
+      "tagline": "A modern leather bomber jacket featuring soft ribbed knit collar, cuffs, and hemline. Built with premium leather and sleek metallic hardware for an effortless, ",
+      "description": "Redefine your casual streetwear with the Men’s Leather Bomber Jacket. Blending classic flight-jacket heritage with contemporary luxury, this jacket features custom stretch-ribbed trim for maximum comfort and a clean, tapered silhouette.\r\\n\r\\nStyle & Fit: Classic bomber design featuring a stretch-knit collar, ribbed wrist cuffs, and a fitted ribbed waist hem.\r\\n\r\\nFront Closure: Smooth full-zip metal front closure engineered for seamless layering over tees and sweaters.\r\\n\r\\nStorage & Details: Two side welt hand pockets and internal chest lining pockets for safe daily carry.\r\\n\r\\nMaterial & Lining: Crafted with high-grade smooth leather and lined internally for lightweight temperature control.",
+      "imagesCount": 15,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_back_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_front_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_side_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_back_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_front_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_side_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_45_degree_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_back_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_side_HQ.png"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3477",
+          "sku": "AVM-M-BMB-11-TG-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3478",
+          "sku": "AVM-M-BMB-11-TG-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3479",
+          "sku": "AVM-M-BMB-11-TG-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3480",
+          "sku": "AVM-M-BMB-11-TG-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3481",
+          "sku": "AVM-M-BMB-11-TG-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3482",
+          "sku": "AVM-M-BMB-11-TG-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3483",
+          "sku": "AVM-M-BMB-11-TG-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3484",
+          "sku": "AVM-M-BMB-11-TG-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3485",
+          "sku": "AVM-M-BMB-11-TG-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3486",
+          "sku": "AVM-M-BMB-11-TG-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3487",
+          "sku": "AVM-M-BMB-11-TG-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3488",
+          "sku": "AVM-M-BMB-11-TG-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3489",
+          "sku": "AVM-M-BMB-11-TG-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3490",
+          "sku": "AVM-M-BMB-11-TG-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3491",
+          "sku": "AVM-M-BMB-11-TG-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3492",
+          "sku": "AVM-M-BMB-11-TG-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3493",
+          "sku": "AVM-M-BMB-11-TG-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        },
+        {
+          "wcId": "3494",
+          "sku": "AVM-M-BMB-11-TG-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 940
+        }
+      ]
+    },
+    {
+      "wcId": "3511",
+      "name": "Men’s Leather Bomber Jacket – Ribbed Trim (Genuine Leather)",
+      "sku": "AVM-M-BMB-12-GL",
+      "slug": "mens-leather-bomber-jacket-genuine-leather",
+      "assignedPriceEur": 730,
+      "categorySlug": "genuine-leather-mens",
+      "categoryLabel": "Genuine Leather",
+      "leatherType": "100% Genuine Cowhide Leather",
+      "tagline": "A modern leather bomber jacket featuring soft ribbed knit collar, cuffs, and hemline. Built with premium leather and sleek metallic hardware for an effortless, ",
+      "description": "Redefine your casual streetwear with the Men’s Leather Bomber Jacket. Blending classic flight-jacket heritage with contemporary luxury, this jacket features custom stretch-ribbed trim for maximum comfort and a clean, tapered silhouette.\r\\n\r\\nStyle & Fit: Classic bomber design featuring a stretch-knit collar, ribbed wrist cuffs, and a fitted ribbed waist hem.\r\\n\r\\nFront Closure: Smooth full-zip metal front closure engineered for seamless layering over tees and sweaters.\r\\n\r\\nStorage & Details: Two side welt hand pockets and internal chest lining pockets for safe daily carry.\r\\n\r\\nMaterial & Lining: Crafted with high-grade smooth leather and lined internally for lightweight temperature control.",
+      "imagesCount": 14,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_back_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_front_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_side_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_side_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_back_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_45_degree_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_side_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_front_HQ.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_back_HQ.png"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ-1.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3512",
+          "sku": "AVM-M-BMB-12-GL-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3513",
+          "sku": "AVM-M-BMB-12-GL-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3514",
+          "sku": "AVM-M-BMB-12-GL-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3515",
+          "sku": "AVM-M-BMB-12-GL-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3516",
+          "sku": "AVM-M-BMB-12-GL-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3517",
+          "sku": "AVM-M-BMB-12-GL-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3518",
+          "sku": "AVM-M-BMB-12-GL-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3519",
+          "sku": "AVM-M-BMB-12-GL-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3520",
+          "sku": "AVM-M-BMB-12-GL-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3521",
+          "sku": "AVM-M-BMB-12-GL-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3522",
+          "sku": "AVM-M-BMB-12-GL-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3523",
+          "sku": "AVM-M-BMB-12-GL-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3524",
+          "sku": "AVM-M-BMB-12-GL-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3525",
+          "sku": "AVM-M-BMB-12-GL-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3526",
+          "sku": "AVM-M-BMB-12-GL-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3527",
+          "sku": "AVM-M-BMB-12-GL-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3528",
+          "sku": "AVM-M-BMB-12-GL-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        },
+        {
+          "wcId": "3529",
+          "sku": "AVM-M-BMB-12-GL-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 730
+        }
+      ]
+    },
+    {
+      "wcId": "3530",
+      "name": "Men’s Leather Trucker Jacket – Dual Pocket (Genuine Leather)",
+      "sku": "AVM-M-TRK-13-GL",
+      "slug": "mens-leather-trucker-jacket-genuine-leather",
+      "assignedPriceEur": 760,
+      "categorySlug": "genuine-leather-mens",
+      "categoryLabel": "Genuine Leather",
+      "leatherType": "100% Genuine Cowhide Leather",
+      "tagline": "A modern hybrid trucker jacket in soft leather, featuring dual buttoned chest flap pockets, a sleek fold-over collar, and ribbed wrist cuffs for a structured ye",
+      "description": "Blend rugged utility with clean refinement in the Men’s Leather Trucker Jacket. Inspired by classic field and trucker jacket styles, this piece features bold flap pockets across the chest paired with comfortable ribbed trim for everyday versatility.\r\\n\r\\nDesign & Collar: Classic lay-down shirt collar with a full metallic front zip closure.\r\\n\r\\nChest Pockets: Twin flap pockets on the chest with snap-button closures for a distinct utility aesthetic.\r\\n\r\\nFit & Ribbing: Soft, stretch-ribbed wrist cuffs and a structured waistband hem that holds its shape.\r\\n\r\\nStorage & Interior: Two discrete lower side pockets and a soft internal lining engineered for comfort.",
+      "imagesCount": 14,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_front_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_back_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_side_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_back_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_front_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_side_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_45_degree_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_back_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_side_HQ-1.png"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/black_front_HQ-1.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3531",
+          "sku": "AVM-M-TRK-13-GL-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3532",
+          "sku": "AVM-M-TRK-13-GL-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3533",
+          "sku": "AVM-M-TRK-13-GL-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3534",
+          "sku": "AVM-M-TRK-13-GL-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3535",
+          "sku": "AVM-M-TRK-13-GL-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3536",
+          "sku": "AVM-M-TRK-13-GL-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3537",
+          "sku": "AVM-M-TRK-13-GL-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3538",
+          "sku": "AVM-M-TRK-13-GL-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3539",
+          "sku": "AVM-M-TRK-13-GL-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3540",
+          "sku": "AVM-M-TRK-13-GL-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3541",
+          "sku": "AVM-M-TRK-13-GL-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3542",
+          "sku": "AVM-M-TRK-13-GL-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3543",
+          "sku": "AVM-M-TRK-13-GL-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3544",
+          "sku": "AVM-M-TRK-13-GL-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3545",
+          "sku": "AVM-M-TRK-13-GL-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3546",
+          "sku": "AVM-M-TRK-13-GL-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3547",
+          "sku": "AVM-M-TRK-13-GL-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        },
+        {
+          "wcId": "3548",
+          "sku": "AVM-M-TRK-13-GL-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 760
+        }
+      ]
+    },
+    {
+      "wcId": "3561",
+      "name": "Men’s Leather Trucker Jacket – Dual Pocket (Top Grain Leather)",
+      "sku": "AVM-M-TRK-14-TG",
+      "slug": "mens-leather-trucker-jacket-top-grain",
+      "assignedPriceEur": 990,
+      "categorySlug": "top-grain-leather-mens",
+      "categoryLabel": "Top Grain Leather",
+      "leatherType": "100% Premium Top Grain Cowhide Leather",
+      "tagline": "A modern hybrid trucker jacket in soft leather, featuring dual buttoned chest flap pockets, a sleek fold-over collar, and ribbed wrist cuffs for a structured ye",
+      "description": "Blend rugged utility with clean refinement in the Men’s Leather Trucker Jacket. Inspired by classic field and trucker jacket styles, this piece features bold flap pockets across the chest paired with comfortable ribbed trim for everyday versatility.\r\\n\r\\nDesign & Collar: Classic lay-down shirt collar with a full metallic front zip closure.\r\\n\r\\nChest Pockets: Twin flap pockets on the chest with snap-button closures for a distinct utility aesthetic.\r\\n\r\\nFit & Ribbing: Soft, stretch-ribbed wrist cuffs and a structured waistband hem that holds its shape.\r\\n\r\\nStorage & Interior: Two discrete lower side pockets and a soft internal lining engineered for comfort.",
+      "imagesCount": 14,
+      "images": [
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0035.jpg",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_45_degree_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_back_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_side_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_45_degree_HQ-2.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_back_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_front_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/brown_side_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_45_degree_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_back_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/tan_side_HQ-1.png",
+        "https://auraadornpk.com/wp-content/uploads/2026/08/black_front_HQ-1.png"
+      ],
+      "primaryImage": "https://auraadornpk.com/wp-content/uploads/2026/08/tan_front_HQ-1.png",
+      "hoverImage": "https://auraadornpk.com/wp-content/uploads/2026/08/IMG-20260627-WA0042.jpg",
+      "variationCount": 18,
+      "availableSizes": [
+        "2XL",
+        "3XL",
+        "L",
+        "M",
+        "S",
+        "XL"
+      ],
+      "availableColors": [
+        {
+          "name": "Black",
+          "hex": "#11100F"
+        },
+        {
+          "name": "Brown",
+          "hex": "#4a2e1b"
+        },
+        {
+          "name": "Tan",
+          "hex": "#d2b48c"
+        }
+      ],
+      "variations": [
+        {
+          "wcId": "3562",
+          "sku": "AVM-M-TRK-14-TG-BLK-2XL",
+          "size": "2XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3563",
+          "sku": "AVM-M-TRK-14-TG-BLK-3XL",
+          "size": "3XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3564",
+          "sku": "AVM-M-TRK-14-TG-BLK-L",
+          "size": "L",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3565",
+          "sku": "AVM-M-TRK-14-TG-BLK-M",
+          "size": "M",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3566",
+          "sku": "AVM-M-TRK-14-TG-BLK-S",
+          "size": "S",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3567",
+          "sku": "AVM-M-TRK-14-TG-BLK-XL",
+          "size": "XL",
+          "color": "Black",
+          "colorHex": "#11100F",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3568",
+          "sku": "AVM-M-TRK-14-TG-BRN-2XL",
+          "size": "2XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3569",
+          "sku": "AVM-M-TRK-14-TG-BRN-3XL",
+          "size": "3XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3570",
+          "sku": "AVM-M-TRK-14-TG-BRN-L",
+          "size": "L",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3571",
+          "sku": "AVM-M-TRK-14-TG-BRN-M",
+          "size": "M",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3572",
+          "sku": "AVM-M-TRK-14-TG-BRN-S",
+          "size": "S",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3573",
+          "sku": "AVM-M-TRK-14-TG-BRN-XL",
+          "size": "XL",
+          "color": "Brown",
+          "colorHex": "#4a2e1b",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3574",
+          "sku": "AVM-M-TRK-14-TG-TAN-2XL",
+          "size": "2XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3575",
+          "sku": "AVM-M-TRK-14-TG-TAN-3XL",
+          "size": "3XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3576",
+          "sku": "AVM-M-TRK-14-TG-TAN-L",
+          "size": "L",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3577",
+          "sku": "AVM-M-TRK-14-TG-TAN-M",
+          "size": "M",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3578",
+          "sku": "AVM-M-TRK-14-TG-TAN-S",
+          "size": "S",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        },
+        {
+          "wcId": "3579",
+          "sku": "AVM-M-TRK-14-TG-TAN-XL",
+          "size": "XL",
+          "color": "Tan",
+          "colorHex": "#d2b48c",
+          "inStock": true,
+          "priceOverride": null,
+          "effectivePriceEur": 990
+        }
+      ]
+    }
+  ]
+}

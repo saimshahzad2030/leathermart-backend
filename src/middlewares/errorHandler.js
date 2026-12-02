@@ -3,10 +3,15 @@ import { HTTP_STATUS } from '../config/constants.js';
 import { logger } from '../utils/logger.js';
 import { env } from '../config/env.js';
 
+function sanitizeUrlForLogs(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
+  return rawUrl.replace(/([?&](?:token|access_token|accessToken)=)[^&]*/gi, '$1[REDACTED]');
+}
+
 export function errorHandler(err, req, res, next) {
   logger.error(`Unhandled Error: ${err.message}`, {
     stack: env.isDev ? err.stack : undefined,
-    url: req.originalUrl,
+    url: sanitizeUrlForLogs(req.originalUrl),
     method: req.method,
     code: err.code,
   });

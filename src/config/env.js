@@ -92,6 +92,34 @@ export const env = {
   UPLOAD_DIR: process.env.UPLOAD_DIR || 'uploads',
   MAX_FILE_SIZE_MB: parseInt(process.env.MAX_FILE_SIZE_MB || '10', 10),
 
+  // PayPal Configuration (Temporarily paused pending Stripe migration)
+  PAYPAL_CLIENT_ID: process.env.PAYPAL_CLIENT_ID || '',
+  PAYPAL_CLIENT_SECRET: process.env.PAYPAL_CLIENT_SECRET || '',
+  PAYPAL_MODE: (process.env.PAYPAL_MODE || 'sandbox').toLowerCase(),
+  PAYPAL_WEBHOOK_ID: process.env.PAYPAL_WEBHOOK_ID || '',
+  PAYPAL_PAUSED: (process.env.PAYPAL_PAUSED ?? 'true').toLowerCase() !== 'false',
+  isPayPalConfigured: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
+
+  // Stripe Configuration (Disabled by default)
+  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || '',
+  STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET || '',
+  STRIPE_PUBLISHABLE_KEY: process.env.STRIPE_PUBLISHABLE_KEY || '',
+  STRIPE_ENABLED: (process.env.STRIPE_ENABLED || 'false').toLowerCase() === 'true',
+  isStripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET),
+
+  // Email Notification Configuration (Resend)
+  EMAIL_PROVIDER: (process.env.EMAIL_PROVIDER || 'resend').toLowerCase(),
+  RESEND_API_KEY: process.env.RESEND_API_KEY || '',
+  EMAIL_FROM: process.env.EMAIL_FROM || 'onboarding@resend.dev',
+  EMAIL_FROM_NAME: process.env.EMAIL_FROM_NAME || 'AuraAdorn',
+  SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || process.env.BUSINESS_CONTACT_EMAIL || 'concierge@auraadorn.com',
+  isEmailConfigured: Boolean(process.env.RESEND_API_KEY),
+
+  // Inventory Management Configuration
+  // Keep false until all active SKUs have verified numeric stockQuantity entered by SUPER_ADMIN.
+  INVENTORY_STRICT_NUMERIC: (process.env.INVENTORY_STRICT_NUMERIC || 'false').toLowerCase() === 'true',
+  CRON_SECRET: process.env.CRON_SECRET || '',
+
   // Environment checks
   isDev: (process.env.NODE_ENV || 'development') === 'development',
   isTest: (process.env.NODE_ENV || '') === 'test',
