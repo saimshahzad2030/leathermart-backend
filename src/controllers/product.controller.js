@@ -6,6 +6,8 @@ export const ProductController = {
   async listProducts(req, res, next) {
     try {
       const market = req.query.market || req.headers['x-market'] || 'GLOBAL';
+      res.set('Vary', 'x-market');
+      res.set('Cache-Control', 'private, no-cache');
       const { products, pagination } = await ProductService.listProducts(
         { ...req.query, market },
         true
@@ -23,6 +25,8 @@ export const ProductController = {
   async getProductBySlug(req, res, next) {
     try {
       const market = req.query.market || req.headers['x-market'] || 'GLOBAL';
+      res.set('Vary', 'x-market');
+      res.set('Cache-Control', 'private, no-cache');
       const product = await ProductService.getProductBySlug(
         req.params.slug,
         true,
@@ -52,6 +56,8 @@ export const ProductController = {
     try {
       const query = req.query.q || req.query.query || '';
       const market = req.query.market || req.headers['x-market'] || 'GLOBAL';
+      res.set('Vary', 'x-market');
+      res.set('Cache-Control', 'private, no-cache');
       const results = await ProductService.searchProducts(query, 20, market);
       return ApiResponse.success(res, {
         data: results,
@@ -64,6 +70,8 @@ export const ProductController = {
   async getRelated(req, res, next) {
     try {
       const market = req.query.market || req.headers['x-market'] || 'GLOBAL';
+      res.set('Vary', 'x-market');
+      res.set('Cache-Control', 'private, no-cache');
       const product = await ProductService.getProductBySlug(
         req.params.slug,
         true,
