@@ -1,6 +1,19 @@
 import { prisma } from '../lib/prisma.js';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+export function buildImportedProductImages(productId, productName, imageUrls = []) {
+  return imageUrls.map((url, idx) => ({
+    productId,
+    url,
+    alt: `${productName} - View ${idx + 1}`,
+    isPrimary: idx === 0,
+    isHover: idx === 1,
+    type: idx === 0 ? 'perspective' : 'detail',
+    sortOrder: idx + 1,
+  }));
+}
 
 async function runImport() {
   console.log('--- STARTING WOOCOMMERCE PRODUCT IMPORT ---');
@@ -273,15 +286,7 @@ async function runImport() {
     await prisma.productImage.deleteMany({
       where: { productId: product.id },
     });
-    const imagesData = p.images.map((url, idx) => ({
-      productId: product.id,
-      url,
-      alt: `${product.name} - View ${idx + 1}`,
-      isPrimary: idx === 0,
-      isHover: idx === 1,
-      type: idx === 0 ? 'perspective' : idx === 1 ? 'hover' : 'detail',
-      sortOrder: idx + 1,
-    }));
+    const imagesData = buildImportedProductImages(product.id, product.name, p.images);
     await prisma.productImage.createMany({
       data: imagesData,
     });
@@ -354,12 +359,18 @@ async function runImport() {
   return { stats, productResults };
 }
 
-runImport()
-  .then(() => {
-    console.log('Script execution finished successfully.');
-    process.exit(0);
-  })
-  .catch((err) => {
-    console.error('Script execution failed:', err);
-    process.exit(1);
-  });
+const isDirectRun =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  runImport()
+    .then(() => {
+      console.log('Script execution finished successfully.');
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error('Script execution failed:', err);
+      process.exit(1);
+    });
+}
