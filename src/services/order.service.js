@@ -67,6 +67,43 @@ export function normalizeCustomizationNote(raw) {
   return cleaned.length > 0 ? cleaned : null;
 }
 
+export function resolveShippingConfigForCurrency(settings, currency = 'EUR') {
+  const normalizedCurrency = String(currency || 'EUR').trim().toUpperCase();
+  const shipping = settings?.shipping || {};
+
+  if (normalizedCurrency === 'PKR') {
+    const rawThreshold = shipping.pkr?.freeShippingThreshold ?? shipping.freeShippingThresholdPkr;
+    const rawCost = shipping.pkr?.standardShippingCost ?? shipping.standardShippingCostPkr;
+    const threshold = Number(rawThreshold);
+    const cost = Number(rawCost);
+
+    if (
+      rawThreshold === undefined ||
+      rawThreshold === null ||
+      rawCost === undefined ||
+      rawCost === null ||
+      !Number.isFinite(threshold) ||
+      !Number.isFinite(cost) ||
+      threshold < 0 ||
+      cost < 0
+    ) {
+      const err = new Error(
+        'PKR shipping rates and free-shipping threshold are not configured in site settings (shipping.pkr.freeShippingThreshold / shipping.pkr.standardShippingCost).'
+      );
+      err.statusCode = 400;
+      err.errorCode = 'ERR_PKR_SHIPPING_NOT_CONFIGURED';
+      throw err;
+    }
+
+    return { shippingThreshold: threshold, standardShippingCost: cost };
+  }
+
+  return {
+    shippingThreshold: Number(shipping.freeShippingThreshold ?? 250),
+    standardShippingCost: Number(shipping.standardShippingCost ?? 15),
+  };
+}
+
 class OrderService {
   /**
    * Generates a unique, human-readable luxury order number for AuraAdorn.
@@ -104,10 +141,9 @@ class OrderService {
     const market = PricingService.normalizeMarket(requestedMarket);
     const currency = MARKET_CURRENCIES[market] || 'EUR';
 
-    // Fetch site shipping settings
+    // Fetch site shipping settings (currency/market-aware; never apply EUR defaults to PKR)
     const settings = await SettingsService.getSettings();
-    const shippingThreshold = Number(settings?.shipping?.freeShippingThreshold ?? 250);
-    const standardShippingCost = Number(settings?.shipping?.standardShippingCost ?? 15);
+    const { shippingThreshold, standardShippingCost } = resolveShippingConfigForCurrency(settings, currency);
 
     // Aggregate duplicate (productId, variantId, customizationNote) lines so identical lines merge
     // cleanly while preserving separate OrderItem records when customization notes differ.
@@ -223,6 +259,14 @@ class OrderService {
 
       // Server-side authoritative price resolution
       const resolvedPricing = PricingService.resolvePrice(product, market);
+      if (!resolvedPricing || String(resolvedPricing.currency || '').toUpperCase() !== currency) {
+        const err = new Error(
+          `${currency} regional pricing is not configured for "${product.name}". Cannot fall back to ${resolvedPricing?.currency || 'EUR'} for ${market} checkout.`
+        );
+        err.statusCode = 400;
+        err.errorCode = currency === 'PKR' ? 'ERR_PKR_PRICE_NOT_CONFIGURED' : 'ERR_REGIONAL_PRICE_NOT_CONFIGURED';
+        throw err;
+      }
       const unitPrice = Number(resolvedPricing.effectivePrice);
       const lineTotal = Math.round(unitPrice * quantity * 100) / 100;
       subtotal = Math.round((subtotal + lineTotal) * 100) / 100;

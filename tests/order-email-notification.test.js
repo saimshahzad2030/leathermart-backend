@@ -744,6 +744,8 @@ describe('AuraAdorn Customer Order Status Link Email Notification Suite', () => 
           id: 'cs_test_async_1',
           client_reference_id: sampleOrderId,
           payment_intent: 'pi_test_async_1',
+          currency: 'eur',
+          amount_total: 98000,
           metadata: { orderId: sampleOrderId },
         },
       },

@@ -2,6 +2,36 @@ import Stripe from 'stripe';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 
+export const SUPPORTED_STRIPE_CURRENCIES = ['EUR', 'PKR'];
+
+/**
+ * Converts a major-unit monetary amount into Stripe integer minor units.
+ * Both EUR (cents) and PKR (paisas) are two-decimal currencies in Stripe.
+ *
+ * @param {number|string} amount
+ * @param {string} currency
+ * @returns {number}
+ */
+export function toStripeMinorUnits(amount, currency = 'EUR') {
+  const normalizedCurrency = String(currency || '').trim().toUpperCase();
+  if (!SUPPORTED_STRIPE_CURRENCIES.includes(normalizedCurrency)) {
+    const err = new Error(`Unsupported Stripe currency: ${currency}`);
+    err.statusCode = 400;
+    err.errorCode = 'ERR_UNSUPPORTED_PAYMENT_CURRENCY';
+    throw err;
+  }
+
+  const numericAmount = Number(amount);
+  if (!Number.isFinite(numericAmount) || numericAmount < 0) {
+    const err = new Error(`Invalid monetary amount for Stripe conversion: ${amount}`);
+    err.statusCode = 400;
+    err.errorCode = 'ERR_INVALID_PAYMENT_AMOUNT';
+    throw err;
+  }
+
+  return Math.round(numericAmount * 100);
+}
+
 class StripeService {
   constructor() {
     this._stripeClient = null;
@@ -61,22 +91,30 @@ class StripeService {
 
   /**
    * Idempotently creates or validates an existing single-use amount-off coupon.
-   * Ensures the coupon reduces only the subtotal and cannot be reused improperly.
+   * Ensures the coupon reduces only the subtotal, matches the order currency, and cannot be reused improperly.
    *
    * @param {string} couponId
-   * @param {number} discountCents
+   * @param {number} discountMinorUnits
    * @param {string} orderNumber
+   * @param {string} [currency='eur']
    * @returns {Promise<Stripe.Coupon>}
    */
-  async createOrRetrieveCoupon(couponId, discountCents, orderNumber) {
+  async createOrRetrieveCoupon(couponId, discountMinorUnits, orderNumber, currency = 'eur') {
     const stripe = this.getClient();
+    const stripeCurrency = String(currency || 'eur').trim().toLowerCase();
+    if (!SUPPORTED_STRIPE_CURRENCIES.includes(stripeCurrency.toUpperCase())) {
+      const err = new Error(`Unsupported Stripe coupon currency: ${currency}`);
+      err.statusCode = 400;
+      err.errorCode = 'ERR_UNSUPPORTED_PAYMENT_CURRENCY';
+      throw err;
+    }
 
     try {
       return await stripe.coupons.create(
         {
           id: couponId,
-          amount_off: discountCents,
-          currency: 'eur',
+          amount_off: discountMinorUnits,
+          currency: stripeCurrency,
           duration: 'once',
           max_redemptions: 1,
           name: `Order Savings (${orderNumber})`,
@@ -88,8 +126,8 @@ class StripeService {
         const existingCoupon = await stripe.coupons.retrieve(couponId);
 
         const isMatching =
-          existingCoupon.amount_off === discountCents &&
-          (existingCoupon.currency || '').toLowerCase() === 'eur' &&
+          existingCoupon.amount_off === discountMinorUnits &&
+          (existingCoupon.currency || '').toLowerCase() === stripeCurrency &&
           existingCoupon.duration === 'once' &&
           existingCoupon.max_redemptions === 1 &&
           existingCoupon.valid === true;
@@ -97,7 +135,7 @@ class StripeService {
         if (!isMatching) {
           logger.error('Coupon validation mismatch for existing coupon', {
             couponId,
-            expected: { discountCents, currency: 'eur' },
+            expected: { discountCents: discountMinorUnits, currency: stripeCurrency },
             received: {
               amount_off: existingCoupon.amount_off,
               currency: existingCoupon.currency,

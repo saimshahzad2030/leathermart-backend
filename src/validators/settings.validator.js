@@ -51,6 +51,14 @@ export const updateSettingsSchema = z.object({
     .object({
       freeShippingThreshold: z.number().min(0).optional(),
       standardShippingCost: z.number().min(0).optional(),
+      freeShippingThresholdPkr: z.number().min(0).optional(),
+      standardShippingCostPkr: z.number().min(0).optional(),
+      pkr: z
+        .object({
+          freeShippingThreshold: z.number().min(0),
+          standardShippingCost: z.number().min(0),
+        })
+        .optional(),
       countries: z
         .array(
           z.object({
