@@ -843,18 +843,22 @@ class PaymentService {
       customer_email: order.customer_email,
       expires_at: attemptParams.expiresAt,
       line_items,
-      shipping_options: [
-        {
-          shipping_rate_data: {
-            type: 'fixed_amount',
-            fixed_amount: {
-              amount: attemptParams.shippingCents,
-              currency: stripeCurrency,
-            },
-            display_name: attemptParams.shippingCents === 0 ? 'Complimentary White-Glove Delivery' : 'Insured Courier Delivery',
-          },
-        },
-      ],
+      ...(attemptParams.shippingCents > 0
+        ? {
+            shipping_options: [
+              {
+                shipping_rate_data: {
+                  type: 'fixed_amount',
+                  fixed_amount: {
+                    amount: attemptParams.shippingCents,
+                    currency: stripeCurrency,
+                  },
+                  display_name: 'Insured Courier Delivery',
+                },
+              },
+            ],
+          }
+        : {}),
       ...(coupon ? { discounts: [{ coupon: coupon.id }] } : {}),
       metadata: {
         orderId: order.id,

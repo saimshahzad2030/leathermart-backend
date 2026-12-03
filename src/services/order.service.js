@@ -67,41 +67,10 @@ export function normalizeCustomizationNote(raw) {
   return cleaned.length > 0 ? cleaned : null;
 }
 
-export function resolveShippingConfigForCurrency(settings, currency = 'EUR') {
-  const normalizedCurrency = String(currency || 'EUR').trim().toUpperCase();
-  const shipping = settings?.shipping || {};
-
-  if (normalizedCurrency === 'PKR') {
-    const rawThreshold = shipping.pkr?.freeShippingThreshold ?? shipping.freeShippingThresholdPkr;
-    const rawCost = shipping.pkr?.standardShippingCost ?? shipping.standardShippingCostPkr;
-    const threshold = Number(rawThreshold);
-    const cost = Number(rawCost);
-
-    if (
-      rawThreshold === undefined ||
-      rawThreshold === null ||
-      rawCost === undefined ||
-      rawCost === null ||
-      !Number.isFinite(threshold) ||
-      !Number.isFinite(cost) ||
-      threshold < 0 ||
-      cost < 0
-    ) {
-      const err = new Error(
-        'PKR shipping rates and free-shipping threshold are not configured in site settings (shipping.pkr.freeShippingThreshold / shipping.pkr.standardShippingCost).'
-      );
-      err.statusCode = 400;
-      err.errorCode = 'ERR_PKR_SHIPPING_NOT_CONFIGURED';
-      throw err;
-    }
-
-    return { shippingThreshold: threshold, standardShippingCost: cost };
-  }
-
-  return {
-    shippingThreshold: Number(shipping.freeShippingThreshold ?? 250),
-    standardShippingCost: Number(shipping.standardShippingCost ?? 15),
-  };
+export function resolveShippingConfigForCurrency(_settings, _currency = 'EUR') {
+  // Shipping-inclusive pricing model: all product prices include shipping;
+  // checkout never adds a separate shipping charge or requires PKR/EUR shipping rates.
+  return { shippingThreshold: 0, standardShippingCost: 0 };
 }
 
 class OrderService {
@@ -259,7 +228,13 @@ class OrderService {
 
       // Server-side authoritative price resolution
       const resolvedPricing = PricingService.resolvePrice(product, market);
-      if (!resolvedPricing || String(resolvedPricing.currency || '').toUpperCase() !== currency) {
+      const unitPrice = Number(resolvedPricing?.effectivePrice);
+      if (
+        !resolvedPricing ||
+        String(resolvedPricing.currency || '').toUpperCase() !== currency ||
+        !Number.isFinite(unitPrice) ||
+        unitPrice <= 0
+      ) {
         const err = new Error(
           `${currency} regional pricing is not configured for "${product.name}". Cannot fall back to ${resolvedPricing?.currency || 'EUR'} for ${market} checkout.`
         );
@@ -267,7 +242,6 @@ class OrderService {
         err.errorCode = currency === 'PKR' ? 'ERR_PKR_PRICE_NOT_CONFIGURED' : 'ERR_REGIONAL_PRICE_NOT_CONFIGURED';
         throw err;
       }
-      const unitPrice = Number(resolvedPricing.effectivePrice);
       const lineTotal = Math.round(unitPrice * quantity * 100) / 100;
       subtotal = Math.round((subtotal + lineTotal) * 100) / 100;
 
@@ -288,11 +262,11 @@ class OrderService {
       });
     }
 
-    // Shipping calculation
-    const shippingAmount = subtotal >= shippingThreshold ? 0.0 : standardShippingCost;
+    // Shipping-inclusive pricing: shipping is included in product prices across all markets
+    const shippingAmount = 0.0;
     const taxAmount = 0.0;
     const discountAmount = 0.0;
-    const totalAmount = subtotal + shippingAmount + taxAmount - discountAmount;
+    const totalAmount = Math.round((subtotal + shippingAmount + taxAmount - discountAmount) * 100) / 100;
 
     return {
       market,

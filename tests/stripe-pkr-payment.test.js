@@ -17,13 +17,12 @@ describe('PKR & Multi-Currency Stripe Checkout Test Suite', () => {
     vi.restoreAllMocks();
   });
 
-  describe('1. Regional Pricing & Shipping Integrity', () => {
-    it('PK market -> calculates PKR totals using active PK regional price and PKR shipping config', async () => {
+  describe('1. Regional Pricing & Shipping-Inclusive Integrity', () => {
+    it('PK market -> calculates PKR totals with shippingAmount=0 even when PKR shipping config is absent', async () => {
       vi.spyOn(SettingsService, 'getSettings').mockResolvedValue({
         shipping: {
           freeShippingThreshold: 250,
           standardShippingCost: 15,
-          pkr: { freeShippingThreshold: 150000, standardShippingCost: 2500 },
         },
       });
       vi.spyOn(prisma.product, 'findUnique').mockResolvedValue({
@@ -51,51 +50,66 @@ describe('PKR & Multi-Currency Stripe Checkout Test Suite', () => {
       expect(totals.market).toBe('PK');
       expect(totals.currency).toBe('PKR');
       expect(totals.subtotal).toBe(120000);
-      expect(totals.shippingAmount).toBe(2500);
-      expect(totals.totalAmount).toBe(122500);
+      expect(totals.shippingAmount).toBe(0);
+      expect(totals.totalAmount).toBe(120000);
     });
 
-    it('rejects PK checkout when active PK regional price is missing (no EUR fallback)', async () => {
+    it('rejects PK checkout when active PK regional price is missing, inactive, or zero (no EUR fallback)', async () => {
       vi.spyOn(SettingsService, 'getSettings').mockResolvedValue({
-        shipping: {
-          pkr: { freeShippingThreshold: 150000, standardShippingCost: 2500 },
-        },
-      });
-      vi.spyOn(prisma.product, 'findUnique').mockResolvedValue({
-        id: sampleProductId,
-        sku: 'IDAHO-BLK',
-        slug: 'idaho-jacket',
-        name: 'Idaho Jacket',
-        price: 650,
-        salePrice: null,
-        isPublished: true,
-        isInStock: true,
-        prices: [{ regionCode: 'GLOBAL', currency: 'EUR', price: 650, salePrice: null, isActive: true }],
-        images: [],
-        variants: [{ id: sampleVariantId, sku: 'IDAHO-48-BLK', size: '48 (EU M)', color: 'Obsidian Black', inStock: true }],
+        shipping: {},
       });
 
-      await expect(
-        orderService.calculateCheckoutTotals(
-          [{ productId: sampleProductId, variantId: sampleVariantId, quantity: 1 }],
-          'PK'
-        )
-      ).rejects.toMatchObject({
-        statusCode: 400,
-        errorCode: 'ERR_PKR_PRICE_NOT_CONFIGURED',
-      });
+      for (const badPrices of [
+        [{ regionCode: 'GLOBAL', currency: 'EUR', price: 650, salePrice: null, isActive: true }],
+        [
+          { regionCode: 'GLOBAL', currency: 'EUR', price: 650, salePrice: null, isActive: true },
+          { regionCode: 'PK', currency: 'PKR', price: 120000, salePrice: null, isActive: false },
+        ],
+        [
+          { regionCode: 'GLOBAL', currency: 'EUR', price: 650, salePrice: null, isActive: true },
+          { regionCode: 'PK', currency: 'PKR', price: 0, salePrice: null, isActive: true },
+        ],
+      ]) {
+        vi.spyOn(prisma.product, 'findUnique').mockResolvedValue({
+          id: sampleProductId,
+          sku: 'IDAHO-BLK',
+          slug: 'idaho-jacket',
+          name: 'Idaho Jacket',
+          price: 650,
+          salePrice: null,
+          isPublished: true,
+          isInStock: true,
+          prices: badPrices,
+          images: [],
+          variants: [{ id: sampleVariantId, sku: 'IDAHO-48-BLK', size: '48 (EU M)', color: 'Obsidian Black', inStock: true }],
+        });
+
+        await expect(
+          orderService.calculateCheckoutTotals(
+            [{ productId: sampleProductId, variantId: sampleVariantId, quantity: 1 }],
+            'PK'
+          )
+        ).rejects.toMatchObject({
+          statusCode: 400,
+          errorCode: 'ERR_PKR_PRICE_NOT_CONFIGURED',
+        });
+      }
     });
 
-    it('rejects PK checkout when PKR shipping configuration is missing (never applies EUR defaults)', () => {
-      expect(() =>
+    it('resolveShippingConfigForCurrency returns zero shipping for PKR and EUR without throwing', () => {
+      expect(
         resolveShippingConfigForCurrency(
           { shipping: { freeShippingThreshold: 250, standardShippingCost: 15 } },
           'PKR'
         )
-      ).toThrowError(expect.objectContaining({ errorCode: 'ERR_PKR_SHIPPING_NOT_CONFIGURED', statusCode: 400 }));
+      ).toEqual({ shippingThreshold: 0, standardShippingCost: 0 });
+      expect(resolveShippingConfigForCurrency({}, 'EUR')).toEqual({
+        shippingThreshold: 0,
+        standardShippingCost: 0,
+      });
     });
 
-    it('IT and GLOBAL markets preserve EUR totals and EUR shipping defaults', async () => {
+    it('IT and GLOBAL markets follow shipping-inclusive EUR totals (shippingAmount=0)', async () => {
       vi.spyOn(SettingsService, 'getSettings').mockResolvedValue({
         shipping: { freeShippingThreshold: 250, standardShippingCost: 15 },
       });
@@ -122,8 +136,8 @@ describe('PKR & Multi-Currency Stripe Checkout Test Suite', () => {
       );
       expect(itTotals.currency).toBe('EUR');
       expect(itTotals.subtotal).toBe(210);
-      expect(itTotals.shippingAmount).toBe(15);
-      expect(itTotals.totalAmount).toBe(225);
+      expect(itTotals.shippingAmount).toBe(0);
+      expect(itTotals.totalAmount).toBe(210);
 
       const globalTotals = await orderService.calculateCheckoutTotals(
         [{ productId: sampleProductId, variantId: sampleVariantId, quantity: 1 }],
@@ -131,8 +145,8 @@ describe('PKR & Multi-Currency Stripe Checkout Test Suite', () => {
       );
       expect(globalTotals.currency).toBe('EUR');
       expect(globalTotals.subtotal).toBe(200);
-      expect(globalTotals.shippingAmount).toBe(15);
-      expect(globalTotals.totalAmount).toBe(215);
+      expect(globalTotals.shippingAmount).toBe(0);
+      expect(globalTotals.totalAmount).toBe(200);
     });
   });
 
