@@ -42,9 +42,11 @@ export const CategoryController = {
   // Admin
   async listCategoriesAdmin(req, res, next) {
     try {
-      const categories = await CategoryService.getAllCategories(false);
-      return ApiResponse.success(res, {
+      const { categories, pagination } = await CategoryService.listCategoriesAdmin(req.query);
+      return ApiResponse.paginated(res, {
         data: categories,
+        pagination,
+        message: 'Categories retrieved successfully',
       });
     } catch (err) {
       next(err);

@@ -306,7 +306,8 @@ Every JSON response emitted by the API adheres to the standard `ApiResponse` env
 
 ### 4.5 Categories & Collections Management
 
-- `GET/POST /api/v1/admin/categories`: Category management.
+- `GET /api/v1/admin/categories`: Paginated, searchable, filterable, and sortable category management (`page`, `limit` 1–100, `search`, `status`, `isPublished`, `hasProducts`, `sortBy`, `sortOrder`).
+- `POST /api/v1/admin/categories`: Create category (`super_admin`, `store_manager`).
 - `PUT/DELETE /api/v1/admin/categories/:id`
 - `PUT /api/v1/admin/categories/reorder`
 - `GET/POST /api/v1/admin/collections`: Collection management.

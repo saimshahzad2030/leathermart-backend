@@ -16,7 +16,7 @@ export const CategoryService = {
 
     const categories = await prisma.category.findMany({
       where,
-      orderBy: { featuredOrder: 'asc' },
+      orderBy: [{ featuredOrder: 'asc' }, { id: 'asc' }],
       include: {
         _count: {
           select: {
@@ -29,6 +29,89 @@ export const CategoryService = {
     });
 
     return categories.map((cat) => mapCategory(cat, cat._count?.products || 0));
+  },
+
+  async listCategoriesAdmin(query = {}) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
+    const skip = (page - 1) * limit;
+
+    const search = typeof query.search === 'string' ? query.search.trim() : '';
+    const status = query.status || 'all';
+    const hasProducts = query.hasProducts || 'all';
+    const allowedSortFields = ['featuredOrder', 'name', 'createdAt', 'updatedAt'];
+    const sortBy = allowedSortFields.includes(query.sortBy) ? query.sortBy : 'featuredOrder';
+    const sortOrder = query.sortOrder === 'desc' ? 'desc' : 'asc';
+
+    const where = {};
+    const andConditions = [];
+
+    if (search) {
+      andConditions.push({
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { slug: { contains: search, mode: 'insensitive' } },
+          { subtitle: { contains: search, mode: 'insensitive' } },
+          { description: { contains: search, mode: 'insensitive' } },
+        ],
+      });
+    }
+
+    if (status === 'published') {
+      andConditions.push({ isPublished: true });
+    } else if (status === 'draft') {
+      andConditions.push({ isPublished: false });
+    } else if (query.isPublished === 'true') {
+      andConditions.push({ isPublished: true });
+    } else if (query.isPublished === 'false') {
+      andConditions.push({ isPublished: false });
+    }
+
+    if (hasProducts === 'with_products') {
+      andConditions.push({ products: { some: {} } });
+    } else if (hasProducts === 'without_products') {
+      andConditions.push({ products: { none: {} } });
+    }
+
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
+    }
+
+    const orderBy = [{ [sortBy]: sortOrder }, { id: 'asc' }];
+
+    const [categories, totalCount] = await Promise.all([
+      prisma.category.findMany({
+        where,
+        orderBy,
+        skip,
+        take: limit,
+        include: {
+          _count: {
+            select: { products: true },
+          },
+        },
+      }),
+      prisma.category.count({ where }),
+    ]);
+
+    const totalPages = totalCount === 0 ? 0 : Math.ceil(totalCount / limit);
+
+    return {
+      categories: categories.map((cat) => mapCategory(cat, cat._count?.products || 0)),
+      pagination: {
+        currentPage: page,
+        page,
+        pageSize: limit,
+        limit,
+        totalRecords: totalCount,
+        totalCount,
+        total: totalCount,
+        totalPages,
+        hasNextPage: totalPages > 0 && page < totalPages,
+        hasPrevPage: page > 1,
+        hasPreviousPage: page > 1,
+      },
+    };
   },
 
   async getCategoryBySlug(slug, isPublic = true) {
@@ -103,9 +186,14 @@ export const CategoryService = {
       const cat = await prisma.category.update({
         where: { id },
         data: updates,
+        include: {
+          _count: {
+            select: { products: true },
+          },
+        },
       });
 
-      return mapCategory(cat, 0);
+      return mapCategory(cat, cat._count?.products || 0);
     } catch (error) {
       const err = new Error('Category not found');
       err.statusCode = HTTP_STATUS.NOT_FOUND;
