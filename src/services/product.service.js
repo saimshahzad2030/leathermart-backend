@@ -810,6 +810,33 @@ export const ProductService = {
     const mappedProducts = products.map((p) => mapProduct(p, market));
     const enrichedProducts = await this.enrichProductsWithLiveStock(mappedProducts);
 
+    let categoryMeta;
+    let emptyState;
+    if (isPublic && totalCount === 0 && category && category !== 'all') {
+      const normalized = this.normalizeCategorySlug(category);
+      const isVirtualCategory = ['jackets', 'new-arrivals', 'best-sellers'].includes(normalized);
+      if (!isVirtualCategory) {
+        const categoryRecord = await prisma.category.findFirst({
+          where: { slug: normalized, isPublished: true },
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            subtitle: true,
+            description: true,
+            heroImage: true,
+          },
+        });
+        if (categoryRecord) {
+          categoryMeta = categoryRecord;
+          emptyState = 'EMPTY_CATEGORY';
+        } else {
+          categoryMeta = null;
+          emptyState = 'CATEGORY_NOT_FOUND';
+        }
+      }
+    }
+
     return {
       products: enrichedProducts,
       pagination: {
@@ -820,6 +847,8 @@ export const ProductService = {
         hasNextPage: skip + products.length < totalCount,
         hasPrevPage: page > 1,
       },
+      ...(categoryMeta !== undefined ? { category: categoryMeta } : {}),
+      ...(emptyState !== undefined ? { emptyState } : {}),
     };
   },
 
