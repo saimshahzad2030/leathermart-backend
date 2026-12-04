@@ -59,6 +59,8 @@ export class ApiResponse {
     message = 'Operation completed successfully',
     statusCode = HTTP_STATUS.OK,
     pagination = null,
+    category = undefined,
+    emptyState = undefined,
   } = {}) {
     const payload = {
       success: true,
@@ -68,6 +70,14 @@ export class ApiResponse {
 
     if (pagination) {
       payload.pagination = pagination;
+    }
+
+    if (category !== undefined) {
+      payload.category = category;
+    }
+
+    if (emptyState !== undefined) {
+      payload.emptyState = emptyState;
     }
 
     return res.status(statusCode).json(serializeBigInt(payload));

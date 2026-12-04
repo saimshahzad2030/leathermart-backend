@@ -8,14 +8,22 @@ export const ProductController = {
       const market = req.query.market || req.headers['x-market'] || 'GLOBAL';
       res.set('Vary', 'x-market');
       res.set('Cache-Control', 'private, no-cache');
-      const { products, pagination } = await ProductService.listProducts(
+      const { products, pagination, category, emptyState } = await ProductService.listProducts(
         { ...req.query, market },
         true
       );
+      let message = 'Products retrieved successfully';
+      if (emptyState === 'CATEGORY_NOT_FOUND') {
+        message = 'This category is currently unavailable';
+      } else if (emptyState === 'EMPTY_CATEGORY') {
+        message = 'No products are currently available in this category';
+      }
       return ApiResponse.success(res, {
-        message: 'Products retrieved successfully',
+        message,
         data: products,
         pagination,
+        category,
+        emptyState,
       });
     } catch (err) {
       next(err);
