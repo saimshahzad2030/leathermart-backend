@@ -57,6 +57,7 @@ import {
   updateCategorySchema,
   createCollectionSchema,
   updateCollectionSchema,
+  listCategoriesAdminQuerySchema,
 } from '../validators/category.validator.js';
 import {
   updateCommissionStatusSchema,
@@ -334,7 +335,11 @@ router.delete(
 // ==========================================
 // 3. Categories & Collections Management
 // ==========================================
-router.get('/categories', CategoryController.listCategoriesAdmin);
+router.get(
+  '/categories',
+  validate(listCategoriesAdminQuerySchema, 'query'),
+  CategoryController.listCategoriesAdmin
+);
 router.post(
   '/categories',
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),

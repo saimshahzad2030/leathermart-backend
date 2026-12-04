@@ -1086,15 +1086,26 @@ Each endpoint below traces:
 #### `GET /api/v1/admin/categories`
 * **Route File:** `src/routes/admin.routes.js`
 * **Controller:** `CategoryController.listCategoriesAdmin`
-* **Service:** `CategoryService.getAllCategories(false)`
+* **Service:** `CategoryService.listCategoriesAdmin`
 * **Model:** `Category`
-* **Purpose:** Returns all categories (published and draft) with live `itemCount` (total product count).
-* **Authentication:** Authenticated.
+* **Purpose:** Returns a paginated, filtered, searchable, and deterministically sorted list of admin categories (published and draft) with live `itemCount` (total product count).
+* **Authentication & Permissions:** JWT Required (`authenticate`). Readable by all admin roles (`super_admin`, `store_manager`, `content_editor`, `concierge`).
+* **Query Parameters:**
+  - `page` (integer ≥ 1, default: `1`)
+  - `limit` (integer `1`–`100`, default: `20`)
+  - `search` (string, max `100` chars) — case-insensitive partial match against `name`, `slug`, `subtitle`, and `description`
+  - `status` (`all` | `published` | `draft`, default: `all`)
+  - `isPublished` (`true` | `false`, optional; ignored if `status` is `published` or `draft`)
+  - `hasProducts` (`all` | `with_products` | `without_products`, default: `all`)
+  - `sortBy` (`featuredOrder` | `name` | `createdAt` | `updatedAt`, default: `featuredOrder`)
+  - `sortOrder` (`asc` | `desc`, default: `asc`; paired with deterministic secondary sort `id: 'asc'`)
+* **Example Request:**
+  `GET /api/v1/admin/categories?page=1&limit=20&search=biker&status=published&hasProducts=with_products&sortBy=featuredOrder&sortOrder=asc`
 * **Success Response (200 OK):**
   ```json
   {
     "success": true,
-    "message": "Operation completed successfully",
+    "message": "Categories retrieved successfully",
     "data": [
       {
         "id": "c1111111-1111-1111-1111-111111111111",
@@ -1108,11 +1119,27 @@ Each endpoint below traces:
         "highlightSpecs": ["Full-Grain Calfskin", "Japanese Cupro Lining"],
         "seoTitle": "Bomber Jackets | ATELIER VALENTI MILANO",
         "seoDescription": "Explore luxury leather bomber jackets.",
-        "isPublished": true
+        "isPublished": true,
+        "createdAt": "2026-11-28T10:00:00.000Z",
+        "updatedAt": "2026-12-01T14:30:00.000Z"
       }
-    ]
+    ],
+    "pagination": {
+      "currentPage": 1,
+      "page": 1,
+      "pageSize": 20,
+      "limit": 20,
+      "totalRecords": 1,
+      "totalCount": 1,
+      "totalPages": 1,
+      "hasNextPage": false,
+      "hasPrevPage": false,
+      "hasPreviousPage": false
+    }
   }
   ```
+* **Validation Error (422 Unprocessable Entity):** Returned when `page < 1`, `limit < 1` or `limit > 100`, or an unsupported `status`, `hasProducts`, `sortBy`, or `sortOrder` value is supplied (`errorCode: "ERR_VALIDATION_FAILED"`).
+* **Compatibility Notes:** `data` remains a flat `Category[]` array so existing dropdown callers continue working seamlessly, while `pagination` provides full server-side pagination metadata. Public `GET /api/v1/categories` remains unpaginated and strictly returns `isPublished: true` categories.
 
 ---
 

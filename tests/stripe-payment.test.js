@@ -921,6 +921,8 @@ describe('Stripe Payment Integration Test Suite', () => {
               id: 'cs_session_B',
               client_reference_id: sampleOrderId,
               payment_intent: 'pi_test_intent_B',
+              currency: 'eur',
+              amount_total: 34900,
             },
           },
         };

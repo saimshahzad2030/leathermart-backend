@@ -148,6 +148,11 @@ export class ApiResponse {
         hasPrevPage: typeof pagination.hasPrevPage === 'boolean'
           ? pagination.hasPrevPage
           : page > 1,
+        hasPreviousPage: typeof pagination.hasPreviousPage === 'boolean'
+          ? pagination.hasPreviousPage
+          : typeof pagination.hasPrevPage === 'boolean'
+            ? pagination.hasPrevPage
+            : page > 1,
       };
     }
 

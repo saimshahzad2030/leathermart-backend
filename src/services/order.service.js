@@ -67,6 +67,12 @@ export function normalizeCustomizationNote(raw) {
   return cleaned.length > 0 ? cleaned : null;
 }
 
+export function resolveShippingConfigForCurrency(_settings, _currency = 'EUR') {
+  // Shipping-inclusive pricing model: all product prices include shipping;
+  // checkout never adds a separate shipping charge or requires PKR/EUR shipping rates.
+  return { shippingThreshold: 0, standardShippingCost: 0 };
+}
+
 class OrderService {
   /**
    * Generates a unique, human-readable luxury order number for AuraAdorn.
@@ -104,10 +110,9 @@ class OrderService {
     const market = PricingService.normalizeMarket(requestedMarket);
     const currency = MARKET_CURRENCIES[market] || 'EUR';
 
-    // Fetch site shipping settings
+    // Fetch site shipping settings (currency/market-aware; never apply EUR defaults to PKR)
     const settings = await SettingsService.getSettings();
-    const shippingThreshold = Number(settings?.shipping?.freeShippingThreshold ?? 250);
-    const standardShippingCost = Number(settings?.shipping?.standardShippingCost ?? 15);
+    const { shippingThreshold, standardShippingCost } = resolveShippingConfigForCurrency(settings, currency);
 
     // Aggregate duplicate (productId, variantId, customizationNote) lines so identical lines merge
     // cleanly while preserving separate OrderItem records when customization notes differ.
@@ -223,7 +228,20 @@ class OrderService {
 
       // Server-side authoritative price resolution
       const resolvedPricing = PricingService.resolvePrice(product, market);
-      const unitPrice = Number(resolvedPricing.effectivePrice);
+      const unitPrice = Number(resolvedPricing?.effectivePrice);
+      if (
+        !resolvedPricing ||
+        String(resolvedPricing.currency || '').toUpperCase() !== currency ||
+        !Number.isFinite(unitPrice) ||
+        unitPrice <= 0
+      ) {
+        const err = new Error(
+          `${currency} regional pricing is not configured for "${product.name}". Cannot fall back to ${resolvedPricing?.currency || 'EUR'} for ${market} checkout.`
+        );
+        err.statusCode = 400;
+        err.errorCode = currency === 'PKR' ? 'ERR_PKR_PRICE_NOT_CONFIGURED' : 'ERR_REGIONAL_PRICE_NOT_CONFIGURED';
+        throw err;
+      }
       const lineTotal = Math.round(unitPrice * quantity * 100) / 100;
       subtotal = Math.round((subtotal + lineTotal) * 100) / 100;
 
@@ -244,11 +262,11 @@ class OrderService {
       });
     }
 
-    // Shipping calculation
-    const shippingAmount = subtotal >= shippingThreshold ? 0.0 : standardShippingCost;
+    // Shipping-inclusive pricing: shipping is included in product prices across all markets
+    const shippingAmount = 0.0;
     const taxAmount = 0.0;
     const discountAmount = 0.0;
-    const totalAmount = subtotal + shippingAmount + taxAmount - discountAmount;
+    const totalAmount = Math.round((subtotal + shippingAmount + taxAmount - discountAmount) * 100) / 100;
 
     return {
       market,

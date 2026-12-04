@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { prisma } from '../lib/prisma.js';
 import { paypalService } from './paypal.service.js';
-import { stripeService } from './stripe.service.js';
+import { stripeService, SUPPORTED_STRIPE_CURRENCIES, toStripeMinorUnits } from './stripe.service.js';
 import { inventoryService } from './inventory.service.js';
 import { orderService } from './order.service.js';
 import { EmailService } from './email.service.js';
@@ -625,8 +625,9 @@ class PaymentService {
         throw err;
       }
 
-      if (order.currency.toUpperCase() !== 'EUR') {
-        const err = new Error(`Stripe Checkout currently only supports EUR payments. Order currency is ${order.currency}.`);
+      const orderCurrency = String(order.currency || '').trim().toUpperCase();
+      if (!SUPPORTED_STRIPE_CURRENCIES.includes(orderCurrency)) {
+        const err = new Error(`Stripe Checkout currently supports EUR and PKR payments only. Order currency is ${order.currency}.`);
         err.statusCode = 400;
         err.errorCode = 'ERR_UNSUPPORTED_PAYMENT_CURRENCY';
         throw err;
@@ -732,12 +733,12 @@ class PaymentService {
         const idempotencyKey = `stripe-checkout-${paymentId}`;
         const couponId = `discount_${order.id}_att_${paymentId}`;
 
-        const subtotalCents = Math.round(Number(order.subtotal) * 100);
-        const shippingCents = Math.round(Number(order.shipping_amount || 0) * 100);
-        const taxCents = Math.round(Number(order.tax_amount || 0) * 100);
-        const discountCents = Math.round(Number(order.discount_amount || 0) * 100);
+        const subtotalCents = toStripeMinorUnits(order.subtotal, orderCurrency);
+        const shippingCents = toStripeMinorUnits(order.shipping_amount || 0, orderCurrency);
+        const taxCents = toStripeMinorUnits(order.tax_amount || 0, orderCurrency);
+        const discountCents = toStripeMinorUnits(order.discount_amount || 0, orderCurrency);
         const effectiveDiscountCents = Math.min(discountCents, subtotalCents);
-        const expectedTotalCents = Math.round(Number(order.total_amount) * 100);
+        const expectedTotalCents = toStripeMinorUnits(order.total_amount, orderCurrency);
 
         // Verify calculation invariant
         const computedTotal = Math.max(0, subtotalCents - effectiveDiscountCents) + shippingCents + taxCents;
@@ -797,6 +798,8 @@ class PaymentService {
     }
 
     const { paymentId, attemptParams, order, items } = phase1Result;
+    const orderCurrency = String(order.currency || 'EUR').trim().toUpperCase();
+    const stripeCurrency = orderCurrency.toLowerCase();
 
     // Step 2: Stripe API Call (External Network)
     let coupon = null;
@@ -804,19 +807,20 @@ class PaymentService {
       coupon = await stripeService.createOrRetrieveCoupon(
         attemptParams.couponId,
         attemptParams.effectiveDiscountCents,
-        order.order_number
+        order.order_number,
+        stripeCurrency
       );
     }
 
     const line_items = items.map((item) => ({
       price_data: {
-        currency: 'eur',
+        currency: stripeCurrency,
         product_data: {
           name: item.productName.substring(0, 200),
           description: `Size: ${item.size} | Color: ${item.color} | SKU: ${item.sku}`.substring(0, 500),
           images: item.productImage ? [item.productImage] : [],
         },
-        unit_amount: Math.round(Number(item.unitPrice) * 100),
+        unit_amount: toStripeMinorUnits(item.unitPrice, orderCurrency),
       },
       quantity: item.quantity || 1,
     }));
@@ -824,7 +828,7 @@ class PaymentService {
     if (attemptParams.taxCents > 0) {
       line_items.push({
         price_data: {
-          currency: 'eur',
+          currency: stripeCurrency,
           product_data: { name: 'Applicable Duties & Taxes' },
           unit_amount: attemptParams.taxCents,
         },
@@ -834,22 +838,27 @@ class PaymentService {
 
     const sessionPayload = {
       mode: 'payment',
+      ...(orderCurrency === 'PKR' ? { allowed_payment_method_types: ['card'] } : {}),
       client_reference_id: order.id,
       customer_email: order.customer_email,
       expires_at: attemptParams.expiresAt,
       line_items,
-      shipping_options: [
-        {
-          shipping_rate_data: {
-            type: 'fixed_amount',
-            fixed_amount: {
-              amount: attemptParams.shippingCents,
-              currency: 'eur',
-            },
-            display_name: attemptParams.shippingCents === 0 ? 'Complimentary White-Glove Delivery' : 'Insured Courier Delivery',
-          },
-        },
-      ],
+      ...(attemptParams.shippingCents > 0
+        ? {
+            shipping_options: [
+              {
+                shipping_rate_data: {
+                  type: 'fixed_amount',
+                  fixed_amount: {
+                    amount: attemptParams.shippingCents,
+                    currency: stripeCurrency,
+                  },
+                  display_name: 'Insured Courier Delivery',
+                },
+              },
+            ],
+          }
+        : {}),
       ...(coupon ? { discounts: [{ coupon: coupon.id }] } : {}),
       metadata: {
         orderId: order.id,
@@ -991,6 +1000,20 @@ class PaymentService {
               throw err;
             }
 
+            // Verify currency and amount match on asynchronous payment success
+            const asyncCurrency = (session.currency || '').toUpperCase();
+            if (asyncCurrency !== targetOrder.currency.toUpperCase()) {
+              const err = new Error(`QUARANTINE_CURRENCY_MISMATCH: expected ${targetOrder.currency}, received ${asyncCurrency}`);
+              err.isQuarantine = true;
+              throw err;
+            }
+            const expectedAsyncMinor = toStripeMinorUnits(targetOrder.totalAmount, targetOrder.currency);
+            if (session.amount_total !== expectedAsyncMinor) {
+              const err = new Error(`QUARANTINE_AMOUNT_MISMATCH: expected ${expectedAsyncMinor} minor units, received ${session.amount_total} minor units`);
+              err.isQuarantine = true;
+              throw err;
+            }
+
             // Verify currency match
             if (currency !== targetOrder.currency.toUpperCase()) {
               const err = new Error(`QUARANTINE_CURRENCY_MISMATCH: expected ${targetOrder.currency}, received ${currency}`);
@@ -999,7 +1022,7 @@ class PaymentService {
             }
 
             // Verify amount match
-            const expectedCents = Math.round(Number(targetOrder.totalAmount) * 100);
+            const expectedCents = toStripeMinorUnits(targetOrder.totalAmount, targetOrder.currency);
             if (amountTotal !== expectedCents) {
               const err = new Error(`QUARANTINE_AMOUNT_MISMATCH: expected ${expectedCents} cents, received ${amountTotal} cents`);
               err.isQuarantine = true;
@@ -1244,6 +1267,20 @@ class PaymentService {
 
             if (!targetOrder) {
               const err = new Error(`QUARANTINE_UNKNOWN_ORDER: Target order not found with ID ${orderId}`);
+              err.isQuarantine = true;
+              throw err;
+            }
+
+            // Verify currency and amount match on asynchronous payment success
+            const asyncCurrency = (session.currency || '').toUpperCase();
+            if (asyncCurrency !== targetOrder.currency.toUpperCase()) {
+              const err = new Error(`QUARANTINE_CURRENCY_MISMATCH: expected ${targetOrder.currency}, received ${asyncCurrency}`);
+              err.isQuarantine = true;
+              throw err;
+            }
+            const expectedAsyncMinor = toStripeMinorUnits(targetOrder.totalAmount, targetOrder.currency);
+            if (session.amount_total !== expectedAsyncMinor) {
+              const err = new Error(`QUARANTINE_AMOUNT_MISMATCH: expected ${expectedAsyncMinor} minor units, received ${session.amount_total} minor units`);
               err.isQuarantine = true;
               throw err;
             }
