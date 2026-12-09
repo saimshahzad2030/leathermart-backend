@@ -154,8 +154,11 @@ export const bulkProductActionSchema = z.object({
 export const reorderSchema = z.object({
   items: z.array(
     z.object({
-      id: z.string(),
-      order: z.number().int(),
+      id: z.string().uuid('Each item ID must be a valid UUID'),
+      order: z.number().int().optional(),
+      sortOrder: z.number().int().optional(),
+    }).refine((item) => item.sortOrder !== undefined || item.order !== undefined, {
+      message: 'Either sortOrder or order must be provided',
     })
   ).min(1, 'At least one item required for reordering'),
 });

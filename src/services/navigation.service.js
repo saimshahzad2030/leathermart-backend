@@ -847,7 +847,13 @@ export const NavigationService = {
                 else if (secKey.includes('coat')) targetKey = 'coats';
                 else if (secKey.includes('shop') || secKey.includes('filter')) targetKey = 'shopBy';
 
-                formatted[targetKey] = section.items.map((item) => ({
+                formatted[targetKey] = section.items
+                  .filter((item) => {
+                    if (item.category && item.category.isPublished === false) return false;
+                    if (item.product && item.product.isPublished === false) return false;
+                    return true;
+                  })
+                  .map((item) => ({
                   id: item.legacyId || item.id,
                   labelKey: item.labelKey || `nav.${item.label.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
                   fallbackLabel: item.label,

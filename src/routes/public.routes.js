@@ -24,6 +24,7 @@ import { subscribeNewsletterSchema } from '../validators/newsletter.validator.js
 import { createContactMessageSchema } from '../validators/contact.validator.js';
 import { updateFooterSchema } from '../validators/settings.validator.js';
 import { NavigationController } from '../controllers/navigation.controller.js';
+import { LandingPageController } from '../controllers/landingPage.controller.js';
 import { createCheckoutOrderSchema } from '../validators/order.validator.js';
 import {
   createPayPalOrderSchema,
@@ -34,8 +35,9 @@ import {
 const router = Router();
 
 // 1. Navigation & Content APIs (Navigation CMS preserved)
-router.get('/navigation/mega-menu', NavigationController.getMegaMenu);
+router.get('/navigation/mega-menu', NavigationController.getPublicNavigation);
 router.get('/content/navigation', SettingsController.getNavigation);
+router.get('/content/homepage', LandingPageController.getPublicHomepage);
 
 // 2. Settings & SEO APIs
 router.get('/settings/branding', SettingsController.getBranding);
@@ -65,7 +67,7 @@ router.get('/products/facets', ProductController.getFacets);
 router.get('/products/search', ProductController.search);
 router.get('/products/:slug', ProductController.getProductBySlug);
 router.get('/products/:slug/reviews', ProductController.listReviews);
-router.post('/products/:id/reviews', validate(createReviewSchema), ProductController.addReview);
+router.post('/products/:id/reviews', contactRateLimiter, validate(createReviewSchema), ProductController.addReview);
 router.get('/products/:slug/related', ProductController.getRelated);
 
 // 3b. Public Sizes, Colors, and Policies
@@ -82,6 +84,7 @@ router.get('/collections', CategoryController.listCollections);
 router.get('/customization/options', CommissionController.getOptions);
 router.post(
   '/customization/commissions',
+  contactRateLimiter,
   validate(createCommissionSchema),
   CommissionController.createCommission
 );
@@ -89,6 +92,7 @@ router.post(
 // 6. Newsletter Subscription
 router.post(
   '/newsletter/subscribe',
+  contactRateLimiter,
   validate(subscribeNewsletterSchema),
   NewsletterController.subscribeNewsletter
 );

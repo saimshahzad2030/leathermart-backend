@@ -789,6 +789,7 @@ export const ProductService = {
     else if (sort === 'featured') orderBy = { isFeatured: 'desc' };
 
     const market = query.market || 'GLOBAL';
+    const locale = query.locale || 'en';
 
     const [products, totalCount] = await Promise.all([
       prisma.product.findMany({
@@ -807,7 +808,7 @@ export const ProductService = {
       prisma.product.count({ where }),
     ]);
 
-    const mappedProducts = products.map((p) => mapProduct(p, market));
+    const mappedProducts = products.map((p) => mapProduct(p, market, locale));
     const enrichedProducts = await this.enrichProductsWithLiveStock(mappedProducts);
 
     let categoryMeta;
@@ -871,7 +872,7 @@ export const ProductService = {
     }
   },
 
-  async getProductBySlug(slug, isPublic = true, market = 'GLOBAL') {
+  async getProductBySlug(slug, isPublic = true, market = 'GLOBAL', locale = 'en') {
     if (!slug || typeof slug !== 'string') {
       const err = new Error('Product slug is required');
       err.statusCode = HTTP_STATUS.BAD_REQUEST;
@@ -880,7 +881,8 @@ export const ProductService = {
 
     const normSlug = slug.toLowerCase().trim();
     const normMarket = (market || 'GLOBAL').toUpperCase().trim();
-    const cacheKey = `${normSlug}:${normMarket}:${isPublic ? 'pub' : 'admin'}`;
+    const normLocale = String(locale || 'en').toLowerCase().trim() === 'it' ? 'it' : 'en';
+    const cacheKey = `${normSlug}:${normMarket}:${normLocale}:${isPublic ? 'pub' : 'admin'}`;
     const now = Date.now();
 
     // 1. Tier 1: Check mapped in-memory cache (< 0.5ms hit)
@@ -898,10 +900,10 @@ export const ProductService = {
         throw notFound;
       }
 
-      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawCached.product, normMarket)]);
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawCached.product, normMarket, normLocale)]);
       const mapped = {
         ...enrichedProduct,
-        relatedProducts: rawCached.related.map((p) => mapProduct(p, normMarket)),
+        relatedProducts: rawCached.related.map((p) => mapProduct(p, normMarket, normLocale)),
       };
       productDetailsCache.set(cacheKey, { data: mapped, timestamp: now });
       return mapped;
@@ -926,10 +928,10 @@ export const ProductService = {
         timestamp: now,
       });
 
-      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawProduct, normMarket)]);
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawProduct, normMarket, normLocale)]);
       const mapped = {
         ...enrichedProduct,
-        relatedProducts: rawRelated.map((p) => mapProduct(p, normMarket)),
+        relatedProducts: rawRelated.map((p) => mapProduct(p, normMarket, normLocale)),
       };
 
       productDetailsCache.set(cacheKey, { data: mapped, timestamp: now });
@@ -963,7 +965,7 @@ export const ProductService = {
       }
 
       const related = await this.getRelatedProducts(product.id, product.categorySlug, 4, normMarket);
-      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(product, normMarket)]);
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(product, normMarket, normLocale)]);
       const fallbackResult = {
         ...enrichedProduct,
         relatedProducts: related,
@@ -1935,7 +1937,7 @@ export const ProductService = {
     return mapProduct(duplicate);
   },
 
-  async searchProducts(queryText, limit = 20, market = 'GLOBAL') {
+  async searchProducts(queryText, limit = 20, market = 'GLOBAL', locale = 'en') {
     if (!queryText || !queryText.trim()) return [];
     const q = queryText.trim();
     const products = await prisma.product.findMany({
@@ -1952,7 +1954,7 @@ export const ProductService = {
       include: PRODUCT_INCLUDES,
       take: limit,
     });
-    return products.map((p) => mapProduct(p, market));
+    return products.map((p) => mapProduct(p, market, locale));
   },
 
   async togglePublish(id) {
@@ -2016,7 +2018,7 @@ export const ProductService = {
     const updates = items.map((item) =>
       prisma.product.update({
         where: { id: item.id },
-        data: { sortOrder: item.sortOrder },
+        data: { sortOrder: item.sortOrder ?? item.order },
       })
     );
     await prisma.$transaction(updates);

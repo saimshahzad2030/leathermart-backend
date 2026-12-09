@@ -367,8 +367,8 @@ export const SettingsService = {
     // Category page
     if (cleanPath.startsWith('/men/') || cleanPath.startsWith('/women/')) {
       const slug = cleanPath.split('/')[2];
-      const category = await prisma.category.findUnique({
-        where: { slug },
+      const category = await prisma.category.findFirst({
+        where: { slug, isPublished: true },
       });
 
       if (category) {

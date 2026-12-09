@@ -11,7 +11,7 @@ let dynamicNavCache = {
 const DYNAMIC_NAV_TTL_MS = 60 * 1000; // 60 seconds TTL
 
 export const CategoryService = {
-  async getAllCategories(isPublic = true) {
+  async getAllCategories(isPublic = true, locale = 'en') {
     const where = isPublic ? { isPublished: true } : {};
 
     const categories = await prisma.category.findMany({
@@ -28,7 +28,7 @@ export const CategoryService = {
       },
     });
 
-    return categories.map((cat) => mapCategory(cat, cat._count?.products || 0));
+    return categories.map((cat) => mapCategory(cat, cat._count?.products || 0, locale));
   },
 
   async listCategoriesAdmin(query = {}) {
@@ -114,7 +114,7 @@ export const CategoryService = {
     };
   },
 
-  async getCategoryBySlug(slug, isPublic = true) {
+  async getCategoryBySlug(slug, isPublic = true, locale = 'en') {
     const where = { slug };
     if (isPublic) where.isPublished = true;
 
@@ -137,7 +137,7 @@ export const CategoryService = {
       throw err;
     }
 
-    return mapCategory(category, category._count?.products || 0);
+    return mapCategory(category, category._count?.products || 0, locale);
   },
 
   async createCategory(data) {
