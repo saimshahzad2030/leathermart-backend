@@ -42,7 +42,30 @@ export function mapKeysToSnake(obj) {
   }, {});
 }
 
-export function mapProduct(p, market = 'GLOBAL') {
+export function resolveRequestLocale(req) {
+  const raw = req?.query?.locale || req?.headers?.['x-locale'] || 'en';
+  return String(raw).toLowerCase().trim() === 'it' ? 'it' : 'en';
+}
+
+export function applyItalianTranslation(base, translationsIt, locale, allowlist) {
+  if (String(locale || 'en').toLowerCase().trim() !== 'it') return base;
+  if (!translationsIt || typeof translationsIt !== 'object') return base;
+  const merged = { ...base };
+  for (const key of allowlist) {
+    const val = translationsIt[key];
+    if (typeof val === 'string' && val.trim().length > 0) {
+      merged[key] = val;
+    } else if (Array.isArray(val) && Array.isArray(base[key])) {
+      merged[key] = base[key].map((enItem, idx) => {
+        const itItem = val[idx];
+        return typeof itItem === 'string' && itItem.trim().length > 0 ? itItem : enItem;
+      });
+    }
+  }
+  return merged;
+}
+
+export function mapProduct(p, market = 'GLOBAL', locale = 'en') {
   if (!p) return null;
 
   const rawImages = p.images || p.product_images || [];
@@ -141,15 +164,28 @@ export function mapProduct(p, market = 'GLOBAL') {
     ? p.policyAssignments.create
     : [];
   const policies = rawPolicyAssignments
-    .map((pa) => ({
-      id: pa.policy?.id || pa.policyId,
-      name: pa.policy?.name || pa.name || '',
-      slug: pa.policy?.slug || pa.slug || '',
-      description: pa.policy?.description || pa.description || '',
-      bulletPoints: pa.policy?.bulletPoints || pa.bulletPoints || [],
-      sortOrder: pa.sortOrder ?? pa.policy?.sortOrder ?? 0,
-      isActive: pa.policy?.isActive ?? true,
-    }))
+    .map((pa) => {
+      const enPolicy = {
+        name: pa.policy?.name || pa.name || '',
+        description: pa.policy?.description || pa.description || '',
+        bulletPoints: pa.policy?.bulletPoints || pa.bulletPoints || [],
+      };
+      const localized = applyItalianTranslation(
+        enPolicy,
+        pa.policy?.translationsIt || pa.policy?.translations_it || null,
+        locale,
+        ['name', 'description', 'bulletPoints']
+      );
+      return {
+        id: pa.policy?.id || pa.policyId,
+        name: localized.name,
+        slug: pa.policy?.slug || pa.slug || '',
+        description: localized.description,
+        bulletPoints: localized.bulletPoints,
+        sortOrder: pa.sortOrder ?? pa.policy?.sortOrder ?? 0,
+        isActive: pa.policy?.isActive ?? true,
+      };
+    })
     .filter((pol) => pol.name)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -196,13 +232,47 @@ export function mapProduct(p, market = 'GLOBAL') {
     ? variants.some((v) => v.inStock)
     : (productStockQuantity !== null ? productStockQuantity > 0 : true));
 
+  const itTrans = p.isPublished !== false ? (p.translationsIt || p.translations_it || null) : null;
+  const localized = applyItalianTranslation(
+    {
+      name: p.name,
+      tagline: p.tagline || '',
+      description: p.description || '',
+      editorialQuote: p.editorialQuote ?? p.editorial_quote ?? '',
+      seoTitle: p.seoTitle ?? p.seo_title ?? '',
+      seoDescription: p.seoDescription ?? p.seo_description ?? '',
+      leatherType: p.leatherType ?? p.leather_type ?? '',
+      hardware: p.hardware || '',
+      lining: p.lining || '',
+      modelInfo: p.modelInfo ?? p.model_info ?? '',
+      specifications: p.specifications || [],
+      careInstructions: p.careInstructions ?? p.care_instructions ?? [],
+    },
+    itTrans,
+    locale,
+    [
+      'name',
+      'tagline',
+      'description',
+      'editorialQuote',
+      'seoTitle',
+      'seoDescription',
+      'leatherType',
+      'hardware',
+      'lining',
+      'modelInfo',
+      'specifications',
+      'careInstructions',
+    ]
+  );
+
   return {
     id: p.id,
     _id: p.id,
     sku: p.sku,
     slug: p.slug,
-    name: p.name,
-    tagline: p.tagline || '',
+    name: localized.name,
+    tagline: localized.tagline,
     category: categorySlug,
     categoryLabel: categoryLabel,
     collectionId: p.collectionId || p.collection_id,
@@ -223,14 +293,14 @@ export function mapProduct(p, market = 'GLOBAL') {
     stockQuantity: productStockQuantity,
     availableStock: productAvailableStock,
     lowStockThreshold: productLowStockThreshold,
-    leatherType: p.leatherType || p.leather_type,
-    hardware: p.hardware || '',
-    lining: p.lining || '',
-    description: p.description,
-    editorialQuote: p.editorialQuote || p.editorial_quote || '',
-    specifications: p.specifications || [],
-    careInstructions: p.careInstructions || p.care_instructions || [],
-    modelInfo: p.modelInfo || p.model_info || '',
+    leatherType: localized.leatherType,
+    hardware: localized.hardware,
+    lining: localized.lining,
+    description: localized.description,
+    editorialQuote: localized.editorialQuote,
+    specifications: localized.specifications,
+    careInstructions: localized.careInstructions,
+    modelInfo: localized.modelInfo,
     images,
     variants,
     sizes,
@@ -241,27 +311,41 @@ export function mapProduct(p, market = 'GLOBAL') {
     rating: Number(p.rating || 5.0),
     reviewCount: Number(p.reviewCount || p.review_count || 0),
     reviews,
-    seoTitle: p.seoTitle || p.seo_title,
-    seoDescription: p.seoDescription || p.seo_description,
+    seoTitle: localized.seoTitle,
+    seoDescription: localized.seoDescription,
     createdAt: p.createdAt || p.created_at,
     updatedAt: p.updatedAt || p.updated_at,
   };
 }
 
-export function mapCategory(c, itemCount = 0) {
+export function mapCategory(c, itemCount = 0, locale = 'en') {
   if (!c) return null;
+  const itTrans = c.isPublished !== false ? (c.translationsIt || c.translations_it || null) : null;
+  const localized = applyItalianTranslation(
+    {
+      name: c.name,
+      subtitle: c.subtitle || '',
+      description: c.description || '',
+      seoTitle: c.seoTitle ?? c.seo_title ?? '',
+      seoDescription: c.seoDescription ?? c.seo_description ?? '',
+    },
+    itTrans,
+    locale,
+    ['name', 'subtitle', 'description', 'seoTitle', 'seoDescription']
+  );
+
   return {
     id: c.id,
     slug: c.slug,
-    name: c.name,
-    subtitle: c.subtitle || '',
-    description: c.description || '',
+    name: localized.name,
+    subtitle: localized.subtitle,
+    description: localized.description,
     heroImage: c.heroImage ?? c.hero_image ?? '',
     itemCount,
     featuredOrder: c.featuredOrder ?? c.featured_order ?? 0,
     highlightSpecs: c.highlightSpecs ?? c.highlight_specs ?? [],
-    seoTitle: c.seoTitle ?? c.seo_title ?? null,
-    seoDescription: c.seoDescription ?? c.seo_description ?? null,
+    seoTitle: localized.seoTitle || null,
+    seoDescription: localized.seoDescription || null,
     isPublished: c.isPublished ?? c.is_published ?? true,
     createdAt: c.createdAt ?? c.created_at ?? null,
     updatedAt: c.updatedAt ?? c.updated_at ?? null,

@@ -4,6 +4,7 @@ import { mapProduct } from '../utils/mapper.js';
 import { HTTP_STATUS, DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../config/constants.js';
 import { StorageService } from './storage.service.js';
 import { PricingService } from './pricing.service.js';
+import { PolicyService } from './policy.service.js';
 import { logger } from '../utils/logger.js';
 
 export const PRODUCT_INCLUDES = {
@@ -55,6 +56,8 @@ async function fetchProductRaw(slug, isPublic = true) {
           p.available_sizes as "availableSizes",
           p.seo_title as "seoTitle",
           p.seo_description as "seoDescription",
+          p.translations_it as "translationsIt",
+          p.it_source_hash as "itSourceHash",
           p.created_at as "createdAt",
           p.updated_at as "updatedAt",
           COALESCE(
@@ -121,6 +124,7 @@ async function fetchProductRaw(slug, isPublic = true) {
               'policy', json_build_object(
                 'id', pol.id, 'name', pol.name, 'slug', pol.slug,
                 'description', pol.description, 'bulletPoints', pol.bullet_points,
+                'translationsIt', pol.translations_it,
                 'sortOrder', pol.sort_order, 'isActive', pol.is_active
               )
             ) ORDER BY ppa.sort_order ASC)
@@ -158,6 +162,8 @@ async function fetchProductRaw(slug, isPublic = true) {
           p.available_sizes as "availableSizes",
           p.seo_title as "seoTitle",
           p.seo_description as "seoDescription",
+          p.translations_it as "translationsIt",
+          p.it_source_hash as "itSourceHash",
           p.created_at as "createdAt",
           p.updated_at as "updatedAt",
           COALESCE(
@@ -224,6 +230,7 @@ async function fetchProductRaw(slug, isPublic = true) {
               'policy', json_build_object(
                 'id', pol.id, 'name', pol.name, 'slug', pol.slug,
                 'description', pol.description, 'bulletPoints', pol.bullet_points,
+                'translationsIt', pol.translations_it,
                 'sortOrder', pol.sort_order, 'isActive', pol.is_active
               )
             ) ORDER BY ppa.sort_order ASC)
@@ -270,6 +277,8 @@ async function fetchRelatedProductsRaw(slug, limit = 4) {
       p.available_sizes as "availableSizes",
       p.seo_title as "seoTitle",
       p.seo_description as "seoDescription",
+      p.translations_it as "translationsIt",
+      p.it_source_hash as "itSourceHash",
       p.created_at as "createdAt",
       p.updated_at as "updatedAt",
       COALESCE(
@@ -328,6 +337,7 @@ async function fetchRelatedProductsRaw(slug, limit = 4) {
           'policy', json_build_object(
             'id', pol.id, 'name', pol.name, 'slug', pol.slug,
             'description', pol.description, 'bulletPoints', pol.bullet_points,
+            'translationsIt', pol.translations_it,
             'sortOrder', pol.sort_order, 'isActive', pol.is_active
           )
         ) ORDER BY ppa.sort_order ASC)
@@ -789,6 +799,7 @@ export const ProductService = {
     else if (sort === 'featured') orderBy = { isFeatured: 'desc' };
 
     const market = query.market || 'GLOBAL';
+    const locale = query.locale || 'en';
 
     const [products, totalCount] = await Promise.all([
       prisma.product.findMany({
@@ -807,7 +818,14 @@ export const ProductService = {
       prisma.product.count({ where }),
     ]);
 
-    const mappedProducts = products.map((p) => mapProduct(p, market));
+    const mappedProducts = products.map((p) => {
+      const mapped = mapProduct(p, market, locale);
+      if (!isPublic) {
+        mapped.translationsIt = p.translationsIt ?? null;
+        mapped.itSourceHash = p.itSourceHash ?? null;
+      }
+      return mapped;
+    });
     const enrichedProducts = await this.enrichProductsWithLiveStock(mappedProducts);
 
     let categoryMeta;
@@ -871,7 +889,7 @@ export const ProductService = {
     }
   },
 
-  async getProductBySlug(slug, isPublic = true, market = 'GLOBAL') {
+  async getProductBySlug(slug, isPublic = true, market = 'GLOBAL', locale = 'en') {
     if (!slug || typeof slug !== 'string') {
       const err = new Error('Product slug is required');
       err.statusCode = HTTP_STATUS.BAD_REQUEST;
@@ -880,7 +898,8 @@ export const ProductService = {
 
     const normSlug = slug.toLowerCase().trim();
     const normMarket = (market || 'GLOBAL').toUpperCase().trim();
-    const cacheKey = `${normSlug}:${normMarket}:${isPublic ? 'pub' : 'admin'}`;
+    const normLocale = String(locale || 'en').toLowerCase().trim() === 'it' ? 'it' : 'en';
+    const cacheKey = `${normSlug}:${normMarket}:${normLocale}:${isPublic ? 'pub' : 'admin'}`;
     const now = Date.now();
 
     // 1. Tier 1: Check mapped in-memory cache (< 0.5ms hit)
@@ -898,10 +917,10 @@ export const ProductService = {
         throw notFound;
       }
 
-      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawCached.product, normMarket)]);
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawCached.product, normMarket, normLocale)]);
       const mapped = {
         ...enrichedProduct,
-        relatedProducts: rawCached.related.map((p) => mapProduct(p, normMarket)),
+        relatedProducts: rawCached.related.map((p) => mapProduct(p, normMarket, normLocale)),
       };
       productDetailsCache.set(cacheKey, { data: mapped, timestamp: now });
       return mapped;
@@ -926,10 +945,10 @@ export const ProductService = {
         timestamp: now,
       });
 
-      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawProduct, normMarket)]);
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(rawProduct, normMarket, normLocale)]);
       const mapped = {
         ...enrichedProduct,
-        relatedProducts: rawRelated.map((p) => mapProduct(p, normMarket)),
+        relatedProducts: rawRelated.map((p) => mapProduct(p, normMarket, normLocale)),
       };
 
       productDetailsCache.set(cacheKey, { data: mapped, timestamp: now });
@@ -963,7 +982,7 @@ export const ProductService = {
       }
 
       const related = await this.getRelatedProducts(product.id, product.categorySlug, 4, normMarket);
-      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(product, normMarket)]);
+      const [enrichedProduct] = await this.enrichProductsWithLiveStock([mapProduct(product, normMarket, normLocale)]);
       const fallbackResult = {
         ...enrichedProduct,
         relatedProducts: related,
@@ -974,7 +993,7 @@ export const ProductService = {
     }
   },
 
-  async getProductById(id, market = 'GLOBAL') {
+  async getProductById(id, market = 'GLOBAL', { includeTranslations = false } = {}) {
     const product = await prisma.product.findUnique({
       where: { id },
       include: {
@@ -989,7 +1008,12 @@ export const ProductService = {
       throw err;
     }
 
-    return mapProduct(product, market);
+    const mapped = mapProduct(product, market);
+    if (includeTranslations) {
+      mapped.translationsIt = product.translationsIt ?? null;
+      mapped.itSourceHash = product.itSourceHash ?? null;
+    }
+    return mapped;
   },
 
   async getRelatedProducts(productId, categorySlug, limit = 4, market = 'GLOBAL') {
@@ -1265,6 +1289,10 @@ export const ProductService = {
 
         return created;
       }, { maxWait: 15000, timeout: 20000 });
+
+      if (resolvedPolicies.length > 0) {
+        await PolicyService.ensurePoliciesTranslated(resolvedPolicies.map((p) => p.id)).catch(() => {});
+      }
 
       this.invalidateProductCache();
       return mapProduct(product);
@@ -1654,6 +1682,10 @@ export const ProductService = {
         }
       }
 
+      if (Array.isArray(resolvedPolicies) && resolvedPolicies.length > 0) {
+        await PolicyService.ensurePoliciesTranslated(resolvedPolicies.map((p) => p.id)).catch(() => {});
+      }
+
       this.invalidateProductCache(existingProduct?.slug);
       if (updated.slug !== existingProduct?.slug) {
         this.invalidateProductCache(updated.slug);
@@ -1935,7 +1967,7 @@ export const ProductService = {
     return mapProduct(duplicate);
   },
 
-  async searchProducts(queryText, limit = 20, market = 'GLOBAL') {
+  async searchProducts(queryText, limit = 20, market = 'GLOBAL', locale = 'en') {
     if (!queryText || !queryText.trim()) return [];
     const q = queryText.trim();
     const products = await prisma.product.findMany({
@@ -1952,7 +1984,7 @@ export const ProductService = {
       include: PRODUCT_INCLUDES,
       take: limit,
     });
-    return products.map((p) => mapProduct(p, market));
+    return products.map((p) => mapProduct(p, market, locale));
   },
 
   async togglePublish(id) {
@@ -2016,7 +2048,7 @@ export const ProductService = {
     const updates = items.map((item) =>
       prisma.product.update({
         where: { id: item.id },
-        data: { sortOrder: item.sortOrder },
+        data: { sortOrder: item.sortOrder ?? item.order },
       })
     );
     await prisma.$transaction(updates);

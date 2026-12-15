@@ -55,6 +55,8 @@ model Category {
   highlightSpecs String[]  @default([]) @map("highlight_specs")
   seoTitle       String?   @map("seo_title")
   seoDescription String?   @map("seo_description")
+  translationsIt Json?     @map("translations_it")
+  itSourceHash   String?   @map("it_source_hash") @db.VarChar(64)
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -119,6 +121,8 @@ model Product {
   availableSizes   String[]  @default([]) @map("available_sizes")
   seoTitle         String?   @map("seo_title")
   seoDescription   String?   @map("seo_description")
+  translationsIt   Json?     @map("translations_it")
+  itSourceHash     String?   @map("it_source_hash") @db.VarChar(64)
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -548,8 +552,12 @@ model ProductPolicy {
   name         String    @db.VarChar(150)
   slug         String    @unique @db.VarChar(100)
   description  String
-  bulletPoints String[]  @default([]) @map("bullet_points")
-  isActive     Boolean   @default(true) @map("is_active")
+  bulletPoints      String[]  @default([]) @map("bullet_points")
+  translationsIt    Json?     @map("translations_it")
+  itSourceHash      String?   @map("it_source_hash") @db.VarChar(64)
+  translationStatus String?   @default("pending") @map("translation_status") @db.VarChar(20)
+  translationError  String?   @map("translation_error")
+  isActive          Boolean   @default(true) @map("is_active")
   sortOrder    Int       @default(0) @map("sort_order")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -804,4 +812,28 @@ model InventoryMovement {
   @@index([orderId])
   @@index([type])
   @@map("inventory_movements")
+}
+
+// 24. Landing Page CMS Sections
+model LandingPageSection {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sectionKey              String    @unique @map("section_key") @db.VarChar(100)
+  sectionType             String    @map("section_type") @db.VarChar(60)
+  title                   String    @db.VarChar(150)
+  sortOrder               Int       @default(0) @map("sort_order")
+  isVisible               Boolean   @default(true) @map("is_visible")
+  isPublished             Boolean   @default(false) @map("is_published")
+  draftContent            Json      @default("{}") @map("draft_content")
+  publishedContent        Json?     @map("published_content")
+  draftTranslationsIt     Json?     @map("draft_translations_it")
+  publishedTranslationsIt Json?     @map("published_translations_it")
+  draftSourceHash         String?   @map("draft_source_hash") @db.VarChar(64)
+  itSourceHash            String?   @map("it_source_hash") @db.VarChar(64)
+  version                 Int       @default(1)
+  publishedAt             DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([isPublished, isVisible, sortOrder])
+  @@map("landing_page_sections")
 }

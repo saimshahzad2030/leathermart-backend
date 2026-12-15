@@ -1,10 +1,12 @@
 import { PolicyService } from '../services/policy.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
+import { resolveRequestLocale } from '../utils/mapper.js';
 
 export const PolicyController = {
   async listPoliciesPublic(req, res, next) {
     try {
-      const policies = await PolicyService.listPolicies(req.query, true);
+      const locale = resolveRequestLocale(req);
+      const policies = await PolicyService.listPolicies(req.query, true, locale);
       return ApiResponse.success(res, {
         message: 'Active policies retrieved successfully',
         data: policies,
@@ -67,6 +69,20 @@ export const PolicyController = {
       return ApiResponse.success(res, {
         message: `Policy is now ${policy.isActive ? 'active' : 'inactive'}`,
         data: policy,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async retryTranslation(req, res, next) {
+    try {
+      const result = await PolicyService.retryPolicyTranslation(req.params.id);
+      return ApiResponse.success(res, {
+        message: result.translated
+          ? 'Policy translated to Italian successfully'
+          : `Policy translation failed: ${result.error || 'Unknown error'}`,
+        data: result.policy,
       });
     } catch (err) {
       next(err);

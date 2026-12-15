@@ -27,6 +27,7 @@ export const footerColumnSchema = z.object({
 });
 
 export const updateFooterSchema = z.object({
+  brandDescription: z.string().max(600, 'Brand description must be under 600 characters').optional().nullable(),
   certificationLine: z.string().max(300, 'Certification line must be under 300 characters').optional().nullable(),
   atelierAddress: z.string().max(500, 'Atelier address must be under 500 characters').optional().nullable(),
   copyrightText: z.string().max(300, 'Copyright text must be under 300 characters').optional().nullable(),

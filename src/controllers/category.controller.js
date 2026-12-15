@@ -1,11 +1,14 @@
 import { CategoryService } from '../services/category.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
+import { resolveRequestLocale } from '../utils/mapper.js';
 
 export const CategoryController = {
   // Public
   async listCategories(req, res, next) {
     try {
-      const categories = await CategoryService.getAllCategories(true);
+      const locale = resolveRequestLocale(req);
+      res.set('Vary', 'x-locale');
+      const categories = await CategoryService.getAllCategories(true, locale);
       return ApiResponse.success(res, {
         data: categories,
       });
@@ -16,9 +19,12 @@ export const CategoryController = {
 
   async getCategoryBySlug(req, res, next) {
     try {
+      const locale = resolveRequestLocale(req);
+      res.set('Vary', 'x-locale');
       const category = await CategoryService.getCategoryBySlug(
         req.params.slug,
-        true
+        true,
+        locale
       );
       return ApiResponse.success(res, {
         data: category,

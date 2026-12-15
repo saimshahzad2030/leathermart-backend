@@ -1,12 +1,145 @@
 import { prisma } from '../lib/prisma.js';
 import { generateSlug } from '../utils/slugify.js';
 import { HTTP_STATUS } from '../config/constants.js';
+import { applyItalianTranslation } from '../utils/mapper.js';
+import {
+  TranslationService,
+  computeTranslatableSourceHash,
+} from './translation.service.js';
+
+function formatPolicyResponse(p, { isPublic = false, locale = 'en' } = {}) {
+  const baseFields = {
+    name: p.name,
+    description: p.description,
+    bulletPoints: p.bulletPoints || [],
+  };
+  const localized = isPublic
+    ? applyItalianTranslation(baseFields, p.translationsIt || null, locale, [
+        'name',
+        'description',
+        'bulletPoints',
+      ])
+    : baseFields;
+
+  const result = {
+    id: p.id,
+    name: localized.name,
+    slug: p.slug,
+    description: localized.description,
+    bulletPoints: localized.bulletPoints,
+    sortOrder: p.sortOrder,
+    isActive: p.isActive,
+    productCount: p._count?.productPolicies ?? p.productCount ?? 0,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+  };
+
+  if (!isPublic) {
+    result.translationsIt = p.translationsIt ?? null;
+    result.itSourceHash = p.itSourceHash ?? null;
+    result.translationStatus = p.translationStatus || (p.translationsIt ? 'translated' : 'pending');
+    result.translationError = p.translationError ?? null;
+  }
+
+  return result;
+}
 
 export const PolicyService = {
+  async autoTranslatePolicy(policyId, { force = false, provider } = {}) {
+    const policy = await prisma.productPolicy.findUnique({
+      where: { id: policyId },
+      include: {
+        _count: { select: { productPolicies: true } },
+      },
+    });
+
+    if (!policy) {
+      const err = new Error(`Policy with id '${policyId}' not found`);
+      err.statusCode = HTTP_STATUS.NOT_FOUND;
+      throw err;
+    }
+
+    const nextHash = computeTranslatableSourceHash('policy', {
+      name: policy.name,
+      description: policy.description,
+      bulletPoints: policy.bulletPoints || [],
+    });
+
+    if (
+      !force &&
+      policy.translationsIt &&
+      policy.itSourceHash === nextHash &&
+      policy.translationStatus === 'translated'
+    ) {
+      return { policy: formatPolicyResponse(policy), translated: false, skipped: true };
+    }
+
+    try {
+      const preview = await TranslationService.generateItalianPreview(
+        {
+          resourceType: 'policy',
+          fields: {
+            name: policy.name,
+            description: policy.description,
+            bulletPoints: policy.bulletPoints || [],
+          },
+        },
+        provider
+      );
+
+      const updated = await prisma.productPolicy.update({
+        where: { id: policyId },
+        data: {
+          translationsIt: preview.translatedFields,
+          itSourceHash: nextHash,
+          translationStatus: 'translated',
+          translationError: null,
+        },
+        include: {
+          _count: { select: { productPolicies: true } },
+        },
+      });
+
+      return { policy: formatPolicyResponse(updated), translated: true, skipped: false };
+    } catch (err) {
+      console.error(`[PolicyService] Auto-translation failed for policy ${policyId}:`, err?.message || err);
+      const failed = await prisma.productPolicy
+        .update({
+          where: { id: policyId },
+          data: {
+            translationStatus: 'failed',
+            translationError: String(err?.message || 'DeepL translation failed').slice(0, 500),
+          },
+          include: {
+            _count: { select: { productPolicies: true } },
+          },
+        })
+        .catch(() => policy);
+
+      return {
+        policy: formatPolicyResponse(failed),
+        translated: false,
+        skipped: false,
+        error: err?.message || 'DeepL translation failed',
+      };
+    }
+  },
+
+  async retryPolicyTranslation(id, { provider } = {}) {
+    return this.autoTranslatePolicy(id, { force: true, provider });
+  },
+
+  async ensurePoliciesTranslated(policyIds = []) {
+    const uniqueIds = [...new Set((policyIds || []).filter(Boolean))];
+    for (const id of uniqueIds) {
+      await this.autoTranslatePolicy(id, { force: false });
+    }
+  },
+
   /**
    * List all policies. If isPublic=true, only active policies are returned.
    */
-  async listPolicies(query = {}, isPublic = false) {
+  async listPolicies(query = {}, isPublic = false, locale = 'en') {
     const where = {};
     if (isPublic) {
       where.isActive = true;
@@ -37,21 +170,10 @@ export const PolicyService = {
       },
     });
 
-    return policies.map((p) => ({
-      id: p.id,
-      name: p.name,
-      slug: p.slug,
-      description: p.description,
-      bulletPoints: p.bulletPoints || [],
-      sortOrder: p.sortOrder,
-      isActive: p.isActive,
-      productCount: p._count?.productPolicies || 0,
-      createdAt: p.createdAt,
-      updatedAt: p.updatedAt,
-    }));
+    return policies.map((p) => formatPolicyResponse(p, { isPublic, locale }));
   },
 
-  async getPolicyById(id) {
+  async getPolicyById(id, { isPublic = false, locale = 'en' } = {}) {
     const policy = await prisma.productPolicy.findUnique({
       where: { id },
       include: {
@@ -67,18 +189,7 @@ export const PolicyService = {
       throw err;
     }
 
-    return {
-      id: policy.id,
-      name: policy.name,
-      slug: policy.slug,
-      description: policy.description,
-      bulletPoints: policy.bulletPoints || [],
-      sortOrder: policy.sortOrder,
-      isActive: policy.isActive,
-      productCount: policy._count?.productPolicies || 0,
-      createdAt: policy.createdAt,
-      updatedAt: policy.updatedAt,
-    };
+    return formatPolicyResponse(policy, { isPublic, locale });
   },
 
   async createPolicy(data) {
@@ -129,21 +240,12 @@ export const PolicyService = {
         bulletPoints,
         sortOrder,
         isActive,
+        translationStatus: 'pending',
       },
     });
 
-    return {
-      id: policy.id,
-      name: policy.name,
-      slug: policy.slug,
-      description: policy.description,
-      bulletPoints: policy.bulletPoints,
-      sortOrder: policy.sortOrder,
-      isActive: policy.isActive,
-      productCount: 0,
-      createdAt: policy.createdAt,
-      updatedAt: policy.updatedAt,
-    };
+    const autoResult = await this.autoTranslatePolicy(policy.id, { force: true });
+    return autoResult.policy;
   },
 
   async updatePolicy(id, data) {
@@ -226,18 +328,8 @@ export const PolicyService = {
       },
     });
 
-    return {
-      id: updated.id,
-      name: updated.name,
-      slug: updated.slug,
-      description: updated.description,
-      bulletPoints: updated.bulletPoints,
-      sortOrder: updated.sortOrder,
-      isActive: updated.isActive,
-      productCount: updated._count?.productPolicies || 0,
-      createdAt: updated.createdAt,
-      updatedAt: updated.updatedAt,
-    };
+    const autoResult = await this.autoTranslatePolicy(updated.id, { force: false });
+    return autoResult.policy;
   },
 
   async toggleActive(id) {

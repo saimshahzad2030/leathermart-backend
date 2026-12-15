@@ -13,13 +13,30 @@ import { MediaController } from '../controllers/media.controller.js';
 import { ContactController } from '../controllers/contact.controller.js';
 import { OrderController } from '../controllers/order.controller.js';
 import { InventoryController } from '../controllers/inventory.controller.js';
+import { LandingPageController } from '../controllers/landingPage.controller.js';
+import { TranslationController } from '../controllers/translation.controller.js';
+import {
+  generateTranslationSchema,
+  uuidParamSchema,
+  productTranslationItSchema,
+  categoryTranslationItSchema,
+  navigationTranslationItSchema,
+  footerTranslationItSchema,
+} from '../validators/translation.validator.js';
+import {
+  createLandingSectionSchema,
+  updateLandingSectionSchema,
+  updateLandingTranslationItSchema,
+  reorderLandingSectionsSchema,
+  landingSectionIdParamSchema,
+} from '../validators/landingPage.validator.js';
 import { updateOrderStatusSchema } from '../validators/order.validator.js';
 import { adjustStockSchema, restockOrderSchema } from '../validators/inventory.validator.js';
 
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
 import { upload } from '../middlewares/upload.js';
-import { authRateLimiter } from '../middlewares/rateLimiter.js';
+import { authRateLimiter, translationRateLimiter } from '../middlewares/rateLimiter.js';
 import { ROLES } from '../config/constants.js';
 
 import {
@@ -193,6 +210,12 @@ router.post(
   validate(createProductSchema),
   ProductController.createProduct
 );
+router.put(
+  '/products/reorder',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
+  validate(reorderSchema),
+  ProductController.reorder
+);
 router.get('/products/:id', ProductController.getProductById);
 router.put(
   '/products/:id',
@@ -205,6 +228,7 @@ router.patch(
   '/products/:id',
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
   parseMultipartProduct,
+  validate(updateProductSchema),
   ProductController.updateProduct
 );
 router.delete(
@@ -227,12 +251,6 @@ router.post(
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
   validate(bulkProductActionSchema),
   ProductController.bulkAction
-);
-router.put(
-  '/products/reorder',
-  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
-  validate(reorderSchema),
-  ProductController.reorder
 );
 
 // Reviews Moderation Queue
@@ -326,6 +344,11 @@ router.post(
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
   PolicyController.toggleActive
 );
+router.post(
+  '/policies/:id/translations/it/retry',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  PolicyController.retryTranslation
+);
 router.delete(
   '/policies/:id',
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
@@ -347,6 +370,12 @@ router.post(
   CategoryController.createCategory
 );
 router.put(
+  '/categories/reorder',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
+  validate(reorderSchema),
+  CategoryController.reorderCategories
+);
+router.put(
   '/categories/:id',
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
   validate(updateCategorySchema),
@@ -356,12 +385,6 @@ router.delete(
   '/categories/:id',
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
   CategoryController.deleteCategory
-);
-router.put(
-  '/categories/reorder',
-  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
-  validate(reorderSchema),
-  CategoryController.reorderCategories
 );
 
 router.get('/collections', CategoryController.listCollectionsAdmin);
@@ -386,13 +409,13 @@ router.delete(
 // ==========================================
 // 4. Newsletter Subscribers Management
 // ==========================================
-router.get('/subscribers', NewsletterController.listSubscribers);
+router.get('/subscribers', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), NewsletterController.listSubscribers);
 
 // ==========================================
 // 5. Bespoke & Custom Commission Management
 // ==========================================
-router.get('/commissions', CommissionController.listCommissions);
-router.get('/commissions/:id', CommissionController.getCommissionById);
+router.get('/commissions', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONCIERGE), CommissionController.listCommissions);
+router.get('/commissions/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONCIERGE), CommissionController.getCommissionById);
 router.patch(
   '/commissions/:id/status',
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONCIERGE),
@@ -407,25 +430,25 @@ router.post(
 );
 
 // Custom Configuration Studio Options CRUD
-router.post('/customization/silhouettes', CommissionController.createSilhouette);
-router.put('/customization/silhouettes/:id', CommissionController.updateSilhouette);
-router.delete('/customization/silhouettes/:id', CommissionController.deleteSilhouette);
+router.post('/customization/silhouettes', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.createSilhouette);
+router.put('/customization/silhouettes/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.updateSilhouette);
+router.delete('/customization/silhouettes/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.deleteSilhouette);
 
-router.post('/customization/leathers', CommissionController.createLeather);
-router.put('/customization/leathers/:id', CommissionController.updateLeather);
-router.delete('/customization/leathers/:id', CommissionController.deleteLeather);
+router.post('/customization/leathers', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.createLeather);
+router.put('/customization/leathers/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.updateLeather);
+router.delete('/customization/leathers/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.deleteLeather);
 
-router.post('/customization/colors', CommissionController.createColor);
-router.put('/customization/colors/:id', CommissionController.updateColor);
-router.delete('/customization/colors/:id', CommissionController.deleteColor);
+router.post('/customization/colors', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.createColor);
+router.put('/customization/colors/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.updateColor);
+router.delete('/customization/colors/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.deleteColor);
 
-router.post('/customization/linings', CommissionController.createLining);
-router.put('/customization/linings/:id', CommissionController.updateLining);
-router.delete('/customization/linings/:id', CommissionController.deleteLining);
+router.post('/customization/linings', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.createLining);
+router.put('/customization/linings/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.updateLining);
+router.delete('/customization/linings/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.deleteLining);
 
-router.post('/customization/hardware', CommissionController.createHardware);
-router.put('/customization/hardware/:id', CommissionController.updateHardware);
-router.delete('/customization/hardware/:id', CommissionController.deleteHardware);
+router.post('/customization/hardware', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.createHardware);
+router.put('/customization/hardware/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.updateHardware);
+router.delete('/customization/hardware/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), CommissionController.deleteHardware);
 
 // ==========================================
 // 6. Global Settings & Navigation Menus
@@ -598,8 +621,8 @@ router.delete(
 // ==========================================
 // 7. Media & File Management
 // ==========================================
-router.post('/media/upload', upload.single('file'), MediaController.uploadFile);
-router.post('/products/images/upload', upload.single('file'), MediaController.uploadFile);
+router.post('/media/upload', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR), upload.single('file'), MediaController.uploadFile);
+router.post('/products/images/upload', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR), upload.single('file'), MediaController.uploadFile);
 router.get('/media', MediaController.listMedia);
 router.delete('/media/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), MediaController.deleteMedia);
 
@@ -608,15 +631,18 @@ router.delete('/media/:id', authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER), M
 // ==========================================
 router.get(
   '/contact-messages',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONCIERGE),
   validate(contactFilterQuerySchema, 'query'),
   ContactController.listMessagesAdmin
 );
 router.get(
   '/contact-messages/:id',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONCIERGE),
   ContactController.getMessageByIdAdmin
 );
 router.patch(
   '/contact-messages/:id',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONCIERGE),
   validate(updateContactMessageSchema),
   ContactController.updateMessageAdmin
 );
@@ -672,6 +698,109 @@ router.patch(
   authorize(ROLES.SUPER_ADMIN),
   validate(adjustStockSchema),
   InventoryController.adjustStock
+);
+
+// ==========================================
+// 11. Landing Page CMS (Phase 2B)
+// ==========================================
+router.get(
+  '/content/homepage',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  LandingPageController.listSectionsAdmin
+);
+router.post(
+  '/content/homepage',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(createLandingSectionSchema),
+  LandingPageController.createSection
+);
+router.put(
+  '/content/homepage/reorder',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
+  validate(reorderLandingSectionsSchema),
+  LandingPageController.reorderSections
+);
+router.get(
+  '/content/homepage/:id',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(landingSectionIdParamSchema, 'params'),
+  LandingPageController.getSectionByIdAdmin
+);
+router.patch(
+  '/content/homepage/:id',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(landingSectionIdParamSchema, 'params'),
+  validate(updateLandingSectionSchema),
+  LandingPageController.updateSectionDraft
+);
+router.delete(
+  '/content/homepage/:id',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
+  validate(landingSectionIdParamSchema, 'params'),
+  LandingPageController.deleteSection
+);
+router.post(
+  '/content/homepage/:id/publish',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
+  validate(landingSectionIdParamSchema, 'params'),
+  LandingPageController.publishSection
+);
+router.post(
+  '/content/homepage/:id/unpublish',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
+  validate(landingSectionIdParamSchema, 'params'),
+  LandingPageController.unpublishSection
+);
+router.patch(
+  '/content/homepage/:id/translations/it',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(landingSectionIdParamSchema, 'params'),
+  validate(updateLandingTranslationItSchema),
+  LandingPageController.updateSectionTranslationIt
+);
+router.get(
+  '/content/homepage/:id/preview',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(landingSectionIdParamSchema, 'params'),
+  LandingPageController.getPreviewAdmin
+);
+
+// ==========================================
+// 12. Server-Side DeepL Translation Preview (Phase 3)
+// ==========================================
+router.post(
+  '/translations/generate',
+  translationRateLimiter,
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(generateTranslationSchema),
+  TranslationController.generateItalianPreview
+);
+router.patch(
+  '/products/:id/translations/it',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(uuidParamSchema, 'params'),
+  validate(productTranslationItSchema),
+  TranslationController.saveProductTranslationIt
+);
+router.patch(
+  '/categories/:id/translations/it',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(uuidParamSchema, 'params'),
+  validate(categoryTranslationItSchema),
+  TranslationController.saveCategoryTranslationIt
+);
+router.patch(
+  '/navigation/menus/:id/translations/it',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(uuidParamSchema, 'params'),
+  validate(navigationTranslationItSchema),
+  TranslationController.saveNavigationTranslationIt
+);
+router.patch(
+  '/settings/footer/translations/it',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(footerTranslationItSchema),
+  TranslationController.saveFooterTranslationIt
 );
 
 export default router;

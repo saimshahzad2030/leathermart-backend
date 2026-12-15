@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { safeUrlSchema } from './landingPage.validator.js';
+
+const optionalSafeNavUrl = safeUrlSchema.optional().nullable().or(z.literal(''));
 
 export const createMenuSchema = z.object({
   name: z.string().min(1, 'Menu name is required').max(100),
@@ -46,7 +49,7 @@ export const createItemSchema = z.object({
   type: z.enum(['CUSTOM_LINK', 'CATEGORY', 'PRODUCT']).default('CUSTOM_LINK'),
   label: z.string().min(1, 'Item label is required').max(100),
   labelKey: z.string().max(100).optional().nullable(),
-  url: z.string().max(500).optional().nullable(),
+  url: optionalSafeNavUrl,
   categoryId: z.string().uuid('Valid category ID required').optional().nullable(),
   productId: z.string().uuid('Valid product ID required').optional().nullable(),
   badge: z.string().max(50).optional().nullable(),
@@ -60,7 +63,7 @@ export const updateItemSchema = z.object({
   type: z.enum(['CUSTOM_LINK', 'CATEGORY', 'PRODUCT']).optional(),
   label: z.string().min(1).max(100).optional(),
   labelKey: z.string().max(100).optional().nullable(),
-  url: z.string().max(500).optional().nullable(),
+  url: optionalSafeNavUrl,
   categoryId: z.string().uuid('Valid category ID required').optional().nullable(),
   productId: z.string().uuid('Valid product ID required').optional().nullable(),
   badge: z.string().max(50).optional().nullable(),
@@ -73,10 +76,10 @@ export const updateItemSchema = z.object({
 export const createFeatureSchema = z.object({
   title: z.string().min(1, 'Feature title is required').max(150),
   description: z.string().max(500).optional().nullable(),
-  imageUrl: z.string().min(1, 'Image URL is required').max(1000),
+  imageUrl: safeUrlSchema,
   ctaText: z.string().max(100).optional().nullable(),
   ctaTextKey: z.string().max(100).optional().nullable(),
-  ctaUrl: z.string().min(1, 'CTA destination URL is required').max(500),
+  ctaUrl: safeUrlSchema,
   badge: z.string().max(50).optional().nullable(),
   sortOrder: z.number().int().optional().default(0),
   isActive: z.boolean().optional().default(true),
@@ -86,10 +89,10 @@ export const createFeatureSchema = z.object({
 export const updateFeatureSchema = z.object({
   title: z.string().min(1).max(150).optional(),
   description: z.string().max(500).optional().nullable(),
-  imageUrl: z.string().min(1).max(1000).optional(),
+  imageUrl: safeUrlSchema.optional(),
   ctaText: z.string().max(100).optional().nullable(),
   ctaTextKey: z.string().max(100).optional().nullable(),
-  ctaUrl: z.string().min(1).max(500).optional(),
+  ctaUrl: safeUrlSchema.optional(),
   badge: z.string().max(50).optional().nullable(),
   sortOrder: z.number().int().optional(),
   isActive: z.boolean().optional(),

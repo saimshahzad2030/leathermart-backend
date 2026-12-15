@@ -125,6 +125,11 @@ export const env = {
   isTest: (process.env.NODE_ENV || '') === 'test',
   isProd: (process.env.NODE_ENV || '') === 'production',
   isServerless: Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME),
+
+  // Translation Provider (Server-Side Only)
+  TRANSLATION_PROVIDER: (process.env.TRANSLATION_PROVIDER || 'deepl').toLowerCase().trim(),
+  DEEPL_API_KEY: process.env.DEEPL_API_KEY || '',
+  DEEPL_API_BASE_URL: (process.env.DEEPL_API_BASE_URL || 'https://api-free.deepl.com').replace(/\/+$/, ''),
 };
 
 export function validateProductionEnv() {
