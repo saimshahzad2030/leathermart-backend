@@ -276,3 +276,141 @@ test('Phase 3J Final Fix: searchProducts forwards locale to mapProduct and defau
     prisma.product.findMany = origFindMany;
   }
 });
+
+test('TranslationService translates landing_section features[] preserving count and order', async () => {
+  const provider = new DeepLProvider({
+    apiKey: 'secret-test-key',
+    fetchImpl: async (_url, opts) => {
+      const body = JSON.parse(opts.body);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          translations: body.text.map((t) => ({ text: `IT:${t}` })),
+        }),
+      };
+    },
+  });
+
+  const res = await TranslationService.generateItalianPreview(
+    {
+      resourceType: 'landing_section',
+      fields: {
+        title: 'Italian Leather',
+        features: ['Leather Workshop', '100% Top-Grain Sheep Nappa', 'Tracked Express Courier'],
+      },
+    },
+    provider
+  );
+
+  assert.equal(res.translatedFields.title, 'IT:Italian Leather');
+  assert.deepEqual(res.translatedFields.features, [
+    'IT:Leather Workshop',
+    'IT:100% Top-Grain Sheep Nappa',
+    'IT:Tracked Express Courier',
+  ]);
+});
+
+test('TranslationService translates all Editorial Story fields and nested pillars/perks/looks preserving structure', async () => {
+  const provider = new DeepLProvider({
+    apiKey: 'secret-test-key',
+    fetchImpl: async (_url, opts) => {
+      const body = JSON.parse(opts.body);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          translations: body.text.map((t) => ({ text: `IT:${t}` })),
+        }),
+      };
+    },
+  });
+
+  const res = await TranslationService.generateItalianPreview(
+    {
+      resourceType: 'landing_section',
+      fields: {
+        eyebrow: 'Atelier',
+        heading: 'Our Story',
+        subheading: 'Since 1998',
+        quote: 'Crafted by hand',
+        body1: 'First paragraph',
+        body2: 'Second paragraph',
+        caption: 'Main photo',
+        macroDetail: 'Grain detail',
+        ctaLabel: 'Read More',
+        ctaHref: '/our-craft',
+        mainImage: 'https://cdn.example.com/main.jpg',
+        pillars: [{ title: 'Leather', description: 'Full-grain' }],
+      },
+    },
+    provider
+  );
+
+  assert.equal(res.translatedFields.eyebrow, 'IT:Atelier');
+  assert.equal(res.translatedFields.heading, 'IT:Our Story');
+  assert.equal(res.translatedFields.subheading, 'IT:Since 1998');
+  assert.equal(res.translatedFields.quote, 'IT:Crafted by hand');
+  assert.equal(res.translatedFields.body1, 'IT:First paragraph');
+  assert.equal(res.translatedFields.body2, 'IT:Second paragraph');
+  assert.equal(res.translatedFields.caption, 'IT:Main photo');
+  assert.equal(res.translatedFields.macroDetail, 'IT:Grain detail');
+  assert.equal(res.translatedFields.ctaLabel, 'IT:Read More');
+  assert.equal('ctaHref' in res.translatedFields, false);
+  assert.equal('mainImage' in res.translatedFields, false);
+  assert.deepEqual(res.translatedFields.pillars, [{ title: 'IT:Leather', description: 'IT:Full-grain' }]);
+});
+
+test('TranslationService translates Leather Detail Showcase captions, specs[], and object features[] without translating iconName or URLs', async () => {
+  const provider = new DeepLProvider({
+    apiKey: 'secret-test-key',
+    fetchImpl: async (_url, opts) => {
+      const body = JSON.parse(opts.body);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          translations: body.text.map((t) => ({ text: `IT:${t}` })),
+        }),
+      };
+    },
+  });
+
+  const res = await TranslationService.generateItalianPreview(
+    {
+      resourceType: 'landing_section',
+      fields: {
+        eyebrow: 'TACTILE EXPERIENCE',
+        heading: 'Feel the Difference',
+        grainImage: 'https://cdn.example.com/grain.jpg',
+        grainImageAlt: 'Macro leather grain',
+        imageEyebrow: 'AZO-FREE',
+        imageTitle: 'Top-Grain Nappa',
+        imageCaption: 'MACRO 1:1',
+        specsTitle: 'Material Anatomy',
+        specsDescription: 'Finest layer of the hide.',
+        specs: [{ label: 'Hide Selection', value: 'Top-Grain Sheep Nappa' }],
+        features: [{ title: 'Organic Patina', description: 'Develops richer feel', iconName: 'Sparkles' }],
+        ctaLabel: 'Explore',
+        ctaHref: '/shop',
+        presentation: { layoutDirection: 'image-right' },
+      },
+    },
+    provider
+  );
+
+  assert.equal(res.translatedFields.imageEyebrow, 'IT:AZO-FREE');
+  assert.equal(res.translatedFields.imageTitle, 'IT:Top-Grain Nappa');
+  assert.equal(res.translatedFields.imageCaption, 'IT:MACRO 1:1');
+  assert.equal(res.translatedFields.specsTitle, 'IT:Material Anatomy');
+  assert.equal(res.translatedFields.specsDescription, 'IT:Finest layer of the hide.');
+  assert.deepEqual(res.translatedFields.specs, [
+    { label: 'IT:Hide Selection', value: 'IT:Top-Grain Sheep Nappa' },
+  ]);
+  assert.deepEqual(res.translatedFields.features, [
+    { title: 'IT:Organic Patina', description: 'IT:Develops richer feel', iconName: 'Sparkles' },
+  ]);
+  assert.equal('grainImage' in res.translatedFields, false);
+  assert.equal('ctaHref' in res.translatedFields, false);
+  assert.equal('presentation' in res.translatedFields, false);
+});

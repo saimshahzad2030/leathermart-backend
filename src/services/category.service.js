@@ -97,7 +97,12 @@ export const CategoryService = {
     const totalPages = totalCount === 0 ? 0 : Math.ceil(totalCount / limit);
 
     return {
-      categories: categories.map((cat) => mapCategory(cat, cat._count?.products || 0)),
+      categories: categories.map((cat) => {
+        const mapped = mapCategory(cat, cat._count?.products || 0);
+        mapped.translationsIt = cat.translationsIt ?? null;
+        mapped.itSourceHash = cat.itSourceHash ?? null;
+        return mapped;
+      }),
       pagination: {
         currentPage: page,
         page,
@@ -157,7 +162,10 @@ export const CategoryService = {
         },
       });
 
-      return mapCategory(cat, 0);
+      const mapped = mapCategory(cat, 0);
+      mapped.translationsIt = cat.translationsIt ?? null;
+      mapped.itSourceHash = cat.itSourceHash ?? null;
+      return mapped;
     } catch (error) {
       if (error.code === 'P2002') {
         const err = new Error(`Category slug '${data.slug}' already exists`);
@@ -193,7 +201,10 @@ export const CategoryService = {
         },
       });
 
-      return mapCategory(cat, cat._count?.products || 0);
+      const mapped = mapCategory(cat, cat._count?.products || 0);
+      mapped.translationsIt = cat.translationsIt ?? null;
+      mapped.itSourceHash = cat.itSourceHash ?? null;
+      return mapped;
     } catch (error) {
       const err = new Error('Category not found');
       err.statusCode = HTTP_STATUS.NOT_FOUND;

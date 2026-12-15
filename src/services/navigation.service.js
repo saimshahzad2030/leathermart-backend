@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma.js';
 import { CategoryService } from './category.service.js';
+import { TranslationService } from './translation.service.js';
 import { HTTP_STATUS } from '../config/constants.js';
 
 let navCache = null;
@@ -214,6 +215,13 @@ export const NavigationService = {
     const menuKey = data.menuKey || department;
     const cmsSupported = await checkCmsSchemaSupport();
 
+    const mergedPayload = data.sortOrder !== undefined
+      ? { ...(data.payload && typeof data.payload === 'object' ? data.payload : {}), sortOrder: data.sortOrder }
+      : (data.payload || null);
+    const mergedDraftPayload = data.sortOrder !== undefined
+      ? { ...((data.draftPayload || data.payload) && typeof (data.draftPayload || data.payload) === 'object' ? (data.draftPayload || data.payload) : {}), sortOrder: data.sortOrder }
+      : (data.draftPayload || data.payload || null);
+
     if (cmsSupported) {
       const created = await prisma.navigationMenu.create({
         data: {
@@ -223,11 +231,24 @@ export const NavigationService = {
           menuKey,
           isActive: data.isActive !== undefined ? data.isActive : true,
           isDraft: data.isDraft !== undefined ? data.isDraft : false,
-          payload: data.payload || null,
-          draftPayload: data.draftPayload || data.payload || null,
+          payload: mergedPayload,
+          draftPayload: mergedDraftPayload,
         },
       });
+      const translationStatus = await TranslationService.syncMenuItalianTranslation(created.id, {
+        changedHints: 'all',
+      });
       this.invalidateCache();
+      if (translationStatus.synced && translationStatus.translations_it) {
+        created.payload = {
+          ...(created.payload && typeof created.payload === 'object' ? created.payload : {}),
+          translations_it: translationStatus.translations_it,
+          it_source_hash: translationStatus.it_source_hash,
+        };
+      }
+      if (translationStatus.failed) {
+        created._translationStatus = translationStatus;
+      }
       return created;
     }
 
@@ -262,20 +283,68 @@ export const NavigationService = {
       if (data.menuKey !== undefined) updateData.menuKey = data.menuKey;
       if (data.isActive !== undefined) updateData.isActive = data.isActive;
       if (data.isDraft !== undefined) updateData.isDraft = data.isDraft;
-      if (data.payload !== undefined) updateData.payload = data.payload;
+      if (data.payload !== undefined) {
+        const existingPayload =
+          existing.payload && typeof existing.payload === 'object' ? existing.payload : {};
+        updateData.payload = {
+          ...(data.payload && typeof data.payload === 'object' ? data.payload : {}),
+          ...(data.payload?.translations_it === undefined && existingPayload.translations_it
+            ? { translations_it: existingPayload.translations_it }
+            : {}),
+          ...(data.payload?.it_source_hash === undefined && existingPayload.it_source_hash
+            ? { it_source_hash: existingPayload.it_source_hash }
+            : {}),
+        };
+      }
       if (data.draftPayload !== undefined) updateData.draftPayload = data.draftPayload;
+      if (data.sortOrder !== undefined) {
+        const basePayload = updateData.payload !== undefined
+          ? updateData.payload
+          : (existing.payload && typeof existing.payload === 'object' ? existing.payload : {});
+        updateData.payload = { ...basePayload, sortOrder: data.sortOrder };
+      }
+
+      const menuFields = [];
+      const prevName = existing.payload?.name || existing.name || '';
+      const nextName = (updateData.payload?.name ?? data.name ?? prevName) || '';
+      if (nextName !== prevName) menuFields.push('name');
+      const prevCta = existing.payload?.bottomCta?.label || '';
+      const nextCta = (updateData.payload?.bottomCta?.label ?? prevCta) || '';
+      if (nextCta !== prevCta) menuFields.push('bottomCtaLabel');
+      const prevDeptLabel = existing.payload?.footerIdentity?.departmentLabel || '';
+      const nextDeptLabel = (updateData.payload?.footerIdentity?.departmentLabel ?? prevDeptLabel) || '';
+      if (nextDeptLabel !== prevDeptLabel) menuFields.push('footerDepartmentLabel');
 
       const updated = await prisma.navigationMenu.update({
         where: { id: existing.id },
         data: updateData,
       });
 
+      const translationStatus = await TranslationService.syncMenuItalianTranslation(updated.id, {
+        changedHints: { menuFields },
+      });
       this.invalidateCache();
+      if (translationStatus.synced && translationStatus.translations_it) {
+        updated.payload = {
+          ...(updated.payload && typeof updated.payload === 'object' ? updated.payload : {}),
+          translations_it: translationStatus.translations_it,
+          it_source_hash: translationStatus.it_source_hash,
+        };
+      }
+      if (translationStatus.failed) {
+        updated._translationStatus = translationStatus;
+      }
       return updated;
     }
 
     const updateData = {};
     if (data.payload !== undefined) updateData.payload = data.payload;
+    if (data.sortOrder !== undefined) {
+      const basePayload = data.payload !== undefined
+        ? (data.payload && typeof data.payload === 'object' ? data.payload : {})
+        : (existing.payload && typeof existing.payload === 'object' ? existing.payload : {});
+      updateData.payload = { ...basePayload, sortOrder: data.sortOrder };
+    }
 
     const updated = await prisma.navigationMenu.update({
       where: { id: existing.id },
@@ -401,7 +470,13 @@ export const NavigationService = {
       },
     });
 
+    const translationStatus = await TranslationService.syncMenuItalianTranslation(menu.id, {
+      changedHints: { sectionIds: [created.id] },
+    });
     this.invalidateCache();
+    if (translationStatus.failed) {
+      created._translationStatus = translationStatus;
+    }
     return created;
   },
 
@@ -434,6 +509,17 @@ export const NavigationService = {
       data: updateData,
     });
 
+    const titleChanged =
+      updateData.title !== undefined && String(updateData.title).trim() !== String(section.title || '').trim();
+    if (titleChanged) {
+      const translationStatus = await TranslationService.syncMenuItalianTranslation(
+        section.navigationMenuId,
+        { changedHints: { sectionIds: [updated.id] } }
+      );
+      if (translationStatus.failed) {
+        updated._translationStatus = translationStatus;
+      }
+    }
     this.invalidateCache();
     return updated;
   },
@@ -553,7 +639,14 @@ export const NavigationService = {
       },
     });
 
+    const translationStatus = await TranslationService.syncMenuItalianTranslation(
+      section.navigationMenuId,
+      { changedHints: { itemIds: [created.id] } }
+    );
     this.invalidateCache();
+    if (translationStatus.failed) {
+      created._translationStatus = translationStatus;
+    }
     return created;
   },
 
@@ -566,7 +659,10 @@ export const NavigationService = {
       throw err;
     }
 
-    const item = await prisma.navigationItem.findUnique({ where: { id } });
+    const item = await prisma.navigationItem.findUnique({
+      where: { id },
+      include: { section: { select: { navigationMenuId: true } } },
+    });
     if (!item) {
       const err = new Error(`Navigation item '${id}' not found`);
       err.statusCode = HTTP_STATUS.NOT_FOUND;
@@ -600,6 +696,17 @@ export const NavigationService = {
       },
     });
 
+    const labelChanged =
+      updateData.label !== undefined && String(updateData.label).trim() !== String(item.label || '').trim();
+    if (labelChanged && item.section?.navigationMenuId) {
+      const translationStatus = await TranslationService.syncMenuItalianTranslation(
+        item.section.navigationMenuId,
+        { changedHints: { itemIds: [updated.id] } }
+      );
+      if (translationStatus.failed) {
+        updated._translationStatus = translationStatus;
+      }
+    }
     this.invalidateCache();
     return updated;
   },
@@ -613,7 +720,10 @@ export const NavigationService = {
       throw err;
     }
 
-    const item = await prisma.navigationItem.findUnique({ where: { id } });
+    const item = await prisma.navigationItem.findUnique({
+      where: { id },
+      include: { section: { select: { navigationMenuId: true } } },
+    });
     if (!item) {
       const err = new Error(`Navigation item '${id}' not found`);
       err.statusCode = HTTP_STATUS.NOT_FOUND;
@@ -689,7 +799,13 @@ export const NavigationService = {
       },
     });
 
+    const translationStatus = await TranslationService.syncMenuItalianTranslation(menu.id, {
+      changedHints: { featureChanged: true },
+    });
     this.invalidateCache();
+    if (translationStatus.failed) {
+      created._translationStatus = translationStatus;
+    }
     return created;
   },
 
@@ -731,6 +847,21 @@ export const NavigationService = {
       data: updateData,
     });
 
+    const textChanged =
+      (updateData.title !== undefined && String(updateData.title).trim() !== String(feature.title || '').trim()) ||
+      (updateData.description !== undefined &&
+        String(updateData.description || '').trim() !== String(feature.description || '').trim()) ||
+      (updateData.ctaText !== undefined &&
+        String(updateData.ctaText || '').trim() !== String(feature.ctaText || '').trim());
+    if (textChanged) {
+      const translationStatus = await TranslationService.syncMenuItalianTranslation(
+        feature.navigationMenuId,
+        { changedHints: { featureChanged: true } }
+      );
+      if (translationStatus.failed) {
+        updated._translationStatus = translationStatus;
+      }
+    }
     this.invalidateCache();
     return updated;
   },
@@ -781,11 +912,12 @@ export const NavigationService = {
   // 5. Public Storefront Navigation & Mega Menu Sync
   // ==========================================
 
-  async getPublicNavigation(department = null) {
+  async getPublicNavigation(department = null, locale = 'en') {
     const now = Date.now();
     const deptKey = department ? department.toLowerCase().trim() : null;
+    const normLocale = String(locale || 'en').toLowerCase().trim() === 'it' ? 'it' : 'en';
 
-    if (navCache && now - navCacheTimestamp < CACHE_TTL_MS) {
+    if (navCache && navCache.__locale === normLocale && now - navCacheTimestamp < CACHE_TTL_MS) {
       if (deptKey) {
         return navCache[deptKey] ? { [deptKey]: navCache[deptKey] } : null;
       }
@@ -828,18 +960,69 @@ export const NavigationService = {
         });
 
         if (menus && menus.length > 0) {
-          for (const menu of menus) {
+          const activePublishedMenus = menus.filter((m) => m.isActive !== false && m.isDraft !== true);
+          const canonicalOrder = ['men', 'women', 'leather-bags', 'leather-accessories'];
+          const sortedMenus = [...activePublishedMenus].sort((a, b) => {
+            const aKey = (a.department || a.menuKey || '').toLowerCase();
+            const bKey = (b.department || b.menuKey || '').toLowerCase();
+            const aOrder = typeof a.payload?.sortOrder === 'number'
+              ? a.payload.sortOrder
+              : (canonicalOrder.indexOf(aKey) !== -1 ? canonicalOrder.indexOf(aKey) : 999);
+            const bOrder = typeof b.payload?.sortOrder === 'number'
+              ? b.payload.sortOrder
+              : (canonicalOrder.indexOf(bKey) !== -1 ? canonicalOrder.indexOf(bKey) : 999);
+            if (aOrder !== bOrder) return aOrder - bOrder;
+            return aKey.localeCompare(bKey);
+          });
+
+          for (const menu of sortedMenus) {
             const mKey = (menu.department || menu.menuKey || '').toLowerCase();
+            const payload = menu.payload && typeof menu.payload === 'object' ? menu.payload : {};
+            const itTr = (locale || 'en').toLowerCase() === 'it' && payload.translations_it && typeof payload.translations_it === 'object'
+              ? payload.translations_it
+              : null;
+            const defaultLabel = mKey === 'men'
+              ? 'Men'
+              : mKey === 'women'
+                ? 'Women'
+                : mKey.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            const defaultHref = mKey === 'leather-accessories'
+              ? '/shop?category=leather-accessories'
+              : mKey === 'leather-bags'
+                ? '/shop?category=leather-bags'
+                : `/${mKey}`;
+
+            const localizedFooterIdentity = payload.footerIdentity
+              ? {
+                  ...payload.footerIdentity,
+                  ...(itTr?.footerDepartmentLabel ? { departmentLabel: itTr.footerDepartmentLabel } : {}),
+                }
+              : undefined;
+            const localizedBottomCta = payload.bottomCta !== undefined
+              ? (payload.bottomCta && itTr?.bottomCtaLabel
+                  ? { ...payload.bottomCta, label: itTr.bottomCtaLabel }
+                  : payload.bottomCta)
+              : undefined;
+
+            const resolvedName = itTr?.name || menu.name || payload.name || payload.label || defaultLabel;
             const formatted = {
               id: mKey,
-              label: mKey === 'men' ? 'Men' : 'Women',
+              menuKey: menu.menuKey || mKey,
+              label: resolvedName,
               labelKey: `nav.${mKey}`,
-              fallbackLabel: mKey.toUpperCase(),
-              href: `/${mKey}`,
+              fallbackLabel: resolvedName.toUpperCase(),
+              href: payload.href || defaultHref,
+              sortOrder: typeof payload.sortOrder === 'number'
+                ? payload.sortOrder
+                : (canonicalOrder.indexOf(mKey) !== -1 ? canonicalOrder.indexOf(mKey) : 999),
+              ...(localizedFooterIdentity ? { footerIdentity: localizedFooterIdentity } : {}),
+              ...(localizedBottomCta !== undefined ? { bottomCta: localizedBottomCta } : {}),
             };
 
             if (menu.sections && menu.sections.length > 0) {
-              for (const section of menu.sections) {
+              formatted.groups = [];
+              const activeSections = menu.sections.filter((s) => s.isActive !== false && s.isDraft !== true);
+              for (const section of activeSections) {
                 const secKey = (section.slug || section.title).toLowerCase().replace(/[^a-z0-9]/g, '');
                 let targetKey = secKey;
                 if (secKey.includes('categor')) targetKey = 'categories';
@@ -847,33 +1030,50 @@ export const NavigationService = {
                 else if (secKey.includes('coat')) targetKey = 'coats';
                 else if (secKey.includes('shop') || secKey.includes('filter')) targetKey = 'shopBy';
 
-                formatted[targetKey] = section.items
+                const groupIt = itTr?.groups?.[section.id] || itTr?.groups?.[section.slug];
+                const mappedItems = (section.items || [])
                   .filter((item) => {
+                    if (item.isActive === false || item.isDraft === true) return false;
                     if (item.category && item.category.isPublished === false) return false;
                     if (item.product && item.product.isPublished === false) return false;
                     return true;
                   })
-                  .map((item) => ({
-                  id: item.legacyId || item.id,
-                  labelKey: item.labelKey || `nav.${item.label.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
-                  fallbackLabel: item.label,
-                  href: item.href || (item.category ? `/shop?category=${item.category.slug}` : (item.product ? `/products/${item.product.slug}` : `/${mKey}`)),
-                  badge: item.badge || undefined,
-                }));
+                  .map((item) => {
+                    const itemHref = item.href || (item.category ? `/shop?category=${item.category.slug}` : (item.product ? `/products/${item.product.slug}` : `/${mKey}`));
+                    const itemLabel = groupIt?.items?.[itemHref] || groupIt?.items?.[item.id] || item.label;
+                    return {
+                      id: item.legacyId || item.id,
+                      labelKey: item.labelKey || `nav.${item.label.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+                      fallbackLabel: itemLabel,
+                      href: itemHref,
+                      badge: item.badge || undefined,
+                    };
+                  });
+
+                formatted[targetKey] = mappedItems;
+                formatted.groups.push({
+                  id: section.id,
+                  name: groupIt?.title || section.title,
+                  slug: section.slug,
+                  headingUrl: payload.groupHeadingUrls?.[section.slug] || (section.slug?.startsWith('/') ? section.slug : formatted.href),
+                  sortOrder: section.sortOrder ?? 0,
+                  items: mappedItems,
+                });
               }
             } else if (menu.payload) {
               Object.assign(formatted, menu.payload);
             }
 
-            if (menu.features && menu.features.length > 0) {
-              const feat = menu.features[0];
+            const activeFeatures = (menu.features || []).filter((f) => f.isActive !== false && f.isDraft !== true);
+            if (activeFeatures.length > 0) {
+              const feat = activeFeatures[0];
               formatted.featured = {
                 id: feat.id,
-                title: feat.title,
-                description: feat.description || '',
+                title: itTr?.featured?.title || feat.title,
+                description: itTr?.featured?.description || feat.description || '',
                 imageUrl: feat.image,
                 ctaTextKey: feat.ctaTextKey || 'nav.featured.cta',
-                fallbackCta: feat.ctaText || 'EXPLORE NOW',
+                fallbackCta: itTr?.featured?.ctaText || feat.ctaText || 'EXPLORE NOW',
                 href: feat.href,
                 tag: feat.badge || 'FEATURED',
               };
@@ -917,7 +1117,9 @@ export const NavigationService = {
       }
     }
 
-    const departmentsToProcess = deptKey ? [deptKey] : ['men', 'women'];
+    const departmentsToProcess = deptKey
+      ? [deptKey]
+      : (Object.keys(cmsMenus).length > 0 ? Object.keys(cmsMenus) : ['men', 'women']);
     const finalResult = {};
 
     for (const d of departmentsToProcess) {
@@ -945,15 +1147,19 @@ export const NavigationService = {
 
       finalResult[d] = {
         id: d,
-        label: d === 'men' ? 'Men' : 'Women',
+        label: cmsDept.label || (d === 'men' ? 'Men' : d === 'women' ? 'Women' : d.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())),
         labelKey: cmsDept.labelKey || `nav.${d}`,
-        fallbackLabel: cmsDept.fallbackLabel || (d === 'men' ? 'Men' : 'Women'),
+        fallbackLabel: cmsDept.fallbackLabel || (d === 'men' ? 'Men' : d === 'women' ? 'Women' : d.toUpperCase()),
         href: cmsDept.href || `/${d}`,
         categories: resolvedCategories,
         styles: cmsDept.styles || [],
         coats: cmsDept.coats || [],
         shopBy: cmsDept.shopBy || [],
         featured: cmsDept.featured || undefined,
+        ...(cmsDept.groups !== undefined ? { groups: cmsDept.groups } : {}),
+        ...(cmsDept.sortOrder !== undefined ? { sortOrder: cmsDept.sortOrder } : {}),
+        ...(cmsDept.footerIdentity !== undefined ? { footerIdentity: cmsDept.footerIdentity } : {}),
+        ...(cmsDept.bottomCta !== undefined ? { bottomCta: cmsDept.bottomCta } : {}),
       };
     }
 
@@ -1084,5 +1290,373 @@ export const NavigationService = {
       return updated.payload;
     }
     return updated.draftPayload;
+  },
+
+  getCanonicalNavigationContract() {
+    return [
+      {
+        menuKey: 'men',
+        name: 'MEN',
+        department: 'men',
+        href: '/men',
+        sortOrder: 0,
+        groups: [
+          {
+            name: 'Outerwear & Apparel',
+            headingUrl: '/men',
+            items: [
+              { label: 'Biker and Moto Jackets', url: '/men/biker-men' },
+              { label: 'Bomber and Flight Jackets', url: '/men/men-bomber-jackets' },
+              { label: 'Long Coats and Trench', url: '/men/men-coats-trench' },
+              { label: 'Vests and Waistcoats', url: '/men/vests-men' },
+              { label: 'Trousers and Pants', url: '/men/trousers-men' },
+              { label: 'Matching Sets and Suits', url: '/men/suits-men' },
+            ],
+          },
+        ],
+        footerIdentity: { brand: 'AuraAdorn', departmentLabel: 'Men' },
+        bottomCta: { label: 'Shop Men', url: '/men', enabled: true },
+      },
+      {
+        menuKey: 'women',
+        name: 'WOMEN',
+        department: 'women',
+        href: '/women',
+        sortOrder: 1,
+        groups: [
+          {
+            name: 'Outerwear & Apparel',
+            headingUrl: '/women',
+            items: [
+              { label: 'Biker and Moto Jackets', url: '/women/biker-women' },
+              { label: 'Bomber and Flight Jackets', url: '/women/bomber-women' },
+              { label: 'Long Coats and Trench', url: '/women/women-coats-trench' },
+              { label: 'Matching Sets and Outfits', url: '/women/suits-women' },
+              { label: 'Leather Dresses', url: '/women/women-dresses' },
+              { label: 'Corsets and Bustiers', url: '/women/corsets-women' },
+              { label: 'Trousers and Skirts', url: '/women/trousers-women' },
+            ],
+          },
+        ],
+        footerIdentity: { brand: 'AuraAdorn', departmentLabel: 'Women' },
+        bottomCta: null,
+      },
+      {
+        menuKey: 'leather-bags',
+        name: 'LEATHER BAGS',
+        department: 'leather-bags',
+        href: '/shop?category=leather-bags',
+        sortOrder: 2,
+        groups: [
+          {
+            name: 'Men • Leather Bags',
+            headingUrl: '/men/leather-bags',
+            items: [
+              { label: 'Messenger Bags', url: '/men/messenger-bags' },
+              { label: 'Crossbody Bags', url: '/men/crossbody-bags' },
+              { label: 'Backpacks', url: '/men/backpacks' },
+              { label: 'Duffel and Weekender Bags', url: '/men/duffel-weekender-bags' },
+              { label: 'Briefcases', url: '/men/briefcases' },
+              { label: 'Laptop Bags', url: '/men/laptop-bags' },
+              { label: 'Tote Bags', url: '/men/tote-bags' },
+              { label: 'Waist Bags and Sling Bags', url: '/men/waist-sling-bags' },
+              { label: 'Pouches and Wristlets', url: '/men/pouches-wristlets' },
+            ],
+          },
+          {
+            name: 'Women • Leather Bags',
+            headingUrl: '/women/leather-bags',
+            items: [
+              { label: 'Handbags', url: '/women/handbags' },
+              { label: 'Tote Bags', url: '/women/tote-bags-women' },
+              { label: 'Shoulder Bags', url: '/women/shoulder-bags' },
+              { label: 'Crossbody Bags', url: '/women/crossbody-bags-women' },
+              { label: 'Satchels', url: '/women/satchels' },
+              { label: 'Backpacks', url: '/women/backpacks-women' },
+              { label: 'Clutches', url: '/women/clutches' },
+              { label: 'Wristlets and Pouches', url: '/women/wristlets-pouches' },
+              { label: 'Mini Bags', url: '/women/mini-bags' },
+              { label: 'Travel and Weekender Bags', url: '/women/travel-weekender-bags' },
+              { label: 'Laptop Bags', url: '/women/laptop-bags-women' },
+            ],
+          },
+        ],
+        footerIdentity: { brand: 'AuraAdorn', departmentLabel: 'Leather Bags' },
+        bottomCta: null,
+      },
+      {
+        menuKey: 'leather-accessories',
+        name: 'LEATHER ACCESSORIES',
+        department: 'leather-accessories',
+        href: '/shop?category=leather-accessories',
+        sortOrder: 3,
+        groups: [
+          {
+            name: 'Men • Leather Accessories',
+            headingUrl: '/men/leather-accessories',
+            items: [
+              { label: "Men's Wallets", url: '/men/wallets-men' },
+              { label: "Men's Belts", url: '/men/belts-men' },
+              { label: "Men's Gloves", url: '/men/gloves-men' },
+              { label: "Men's Caps and Hats", url: '/men/caps-hats-men' },
+            ],
+          },
+          {
+            name: 'Women • Leather Accessories',
+            headingUrl: '/women/leather-accessories',
+            items: [
+              { label: "Women's Wallets", url: '/women/wallets-women' },
+              { label: "Women's Belts", url: '/women/belts-women' },
+              { label: "Women's Gloves", url: '/women/gloves-women' },
+              { label: "Women's Caps and Hats", url: '/women/caps-hats-women' },
+            ],
+          },
+        ],
+        footerIdentity: { brand: 'AuraAdorn', departmentLabel: 'Leather Accessories' },
+        bottomCta: { label: 'View All Leather Accessories', url: '/shop?category=leather-accessories', enabled: true },
+      },
+    ];
+  },
+
+  async reconcileCanonicalNavigation({ dryRun = true } = {}) {
+    const canonical = this.getCanonicalNavigationContract();
+    const canonicalKeys = new Set(canonical.map((m) => m.menuKey));
+
+    const persistedMenus = await prisma.navigationMenu.findMany({
+      include: {
+        sections: {
+          orderBy: { sortOrder: 'asc' },
+          include: {
+            items: { orderBy: { sortOrder: 'asc' } },
+          },
+        },
+      },
+    });
+
+    const byKey = new Map();
+    const duplicateMenus = [];
+    for (const m of persistedMenus) {
+      const key = (m.menuKey || m.department || '').toLowerCase().trim();
+      if (!key) continue;
+      if (byKey.has(key)) {
+        duplicateMenus.push({ menuKey: key, id: m.id });
+      } else {
+        byKey.set(key, m);
+      }
+    }
+
+    const missingMenus = [];
+    const matchingMenus = [];
+    const mismatchedMenus = [];
+    const extraLegacyRecords = [];
+    const creates = [];
+    const updates = [];
+    const deactivations = [];
+
+    for (const target of canonical) {
+      const existing = byKey.get(target.menuKey);
+      if (!existing) {
+        missingMenus.push(target.menuKey);
+        creates.push({ menuKey: target.menuKey, name: target.name, sortOrder: target.sortOrder });
+        continue;
+      }
+
+      const reasons = [];
+      const existingName = existing.payload?.name || existing.name || '';
+      if (existingName.toUpperCase() !== target.name) {
+        reasons.push(`name mismatch: "${existingName}" vs "${target.name}"`);
+      }
+      if (existing.payload?.sortOrder !== target.sortOrder) {
+        reasons.push(`sortOrder mismatch: ${existing.payload?.sortOrder} vs ${target.sortOrder}`);
+      }
+      const existingLinks = (existing.sections || [])
+        .filter((s) => s.isActive !== false)
+        .flatMap((s) => (s.items || []).filter((i) => i.isActive !== false).map((i) => `${i.label}|${i.href}`));
+      const targetLinks = target.groups.flatMap((g) => g.items.map((i) => `${i.label}|${i.url}`));
+      if (existingLinks.length !== targetLinks.length || existingLinks.some((v, idx) => v !== targetLinks[idx])) {
+        reasons.push(`links mismatch: ${existingLinks.length} vs ${targetLinks.length}`);
+      }
+
+      if (reasons.length > 0) {
+        mismatchedMenus.push({ menuKey: target.menuKey, reasons });
+        updates.push({ id: existing.id, menuKey: target.menuKey, reasons });
+      } else {
+        matchingMenus.push(target.menuKey);
+      }
+    }
+
+    for (const [key, menu] of byKey.entries()) {
+      if (!canonicalKeys.has(key)) {
+        extraLegacyRecords.push(key);
+        if (menu.isActive !== false) {
+          deactivations.push({ id: menu.id, menuKey: key });
+        }
+      }
+    }
+
+    if (!dryRun) {
+      const toSlug = (str) => str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+      for (const target of canonical) {
+        const groupHeadingUrls = {};
+        for (const g of target.groups) {
+          groupHeadingUrls[toSlug(g.name)] = g.headingUrl;
+        }
+        const canonicalPayload = {
+          name: target.name,
+          href: target.href,
+          sortOrder: target.sortOrder,
+          footerIdentity: target.footerIdentity,
+          bottomCta: target.bottomCta,
+          groupHeadingUrls,
+        };
+
+        const existing = byKey.get(target.menuKey);
+        if (!existing) {
+          await prisma.navigationMenu.create({
+            data: {
+              menuKey: target.menuKey,
+              department: target.department,
+              slug: target.menuKey,
+              name: target.name,
+              isActive: true,
+              isDraft: false,
+              payload: canonicalPayload,
+              draftPayload: canonicalPayload,
+              sections: {
+                create: target.groups.map((g, gIdx) => ({
+                  title: g.name,
+                  slug: toSlug(g.name),
+                  sortOrder: gIdx,
+                  isActive: true,
+                  isDraft: false,
+                  items: {
+                    create: g.items.map((item, iIdx) => ({
+                      itemType: 'CUSTOM_LINK',
+                      label: item.label,
+                      href: item.url,
+                      sortOrder: iIdx,
+                      isActive: true,
+                      isDraft: false,
+                    })),
+                  },
+                })),
+              },
+            },
+          });
+        } else {
+          await prisma.navigationMenu.update({
+            where: { id: existing.id },
+            data: {
+              name: target.name,
+              department: target.department,
+              slug: target.menuKey,
+              isActive: true,
+              isDraft: false,
+              payload: canonicalPayload,
+              draftPayload: canonicalPayload,
+            },
+          });
+
+          const existingSections = existing.sections || [];
+          const targetSlugs = new Set(target.groups.map((g) => toSlug(g.name)));
+
+          // Deactivate extra sections without deleting
+          for (const sec of existingSections) {
+            if (!targetSlugs.has(sec.slug)) {
+              await prisma.navigationSection.update({
+                where: { id: sec.id },
+                data: { isActive: false },
+              });
+            }
+          }
+
+          for (let gIdx = 0; gIdx < target.groups.length; gIdx++) {
+            const g = target.groups[gIdx];
+            const secSlug = toSlug(g.name);
+            let sec = existingSections.find((s) => s.slug === secSlug);
+            if (!sec) {
+              sec = await prisma.navigationSection.create({
+                data: {
+                  menu: { connect: { id: existing.id } },
+                  title: g.name,
+                  slug: secSlug,
+                  sortOrder: gIdx,
+                  isActive: true,
+                  isDraft: false,
+                },
+                include: { items: true },
+              });
+            } else {
+              await prisma.navigationSection.update({
+                where: { id: sec.id },
+                data: {
+                  title: g.name,
+                  sortOrder: gIdx,
+                  isActive: true,
+                  isDraft: false,
+                },
+              });
+            }
+
+            const existingItems = sec.items || [];
+            // Deactivate extra items without deleting
+            for (let iIdx = g.items.length; iIdx < existingItems.length; iIdx++) {
+              await prisma.navigationItem.update({
+                where: { id: existingItems[iIdx].id },
+                data: { isActive: false },
+              });
+            }
+
+            for (let iIdx = 0; iIdx < g.items.length; iIdx++) {
+              const item = g.items[iIdx];
+              const existingItem = existingItems[iIdx];
+              if (existingItem) {
+                await prisma.navigationItem.update({
+                  where: { id: existingItem.id },
+                  data: {
+                    itemType: 'CUSTOM_LINK',
+                    label: item.label,
+                    href: item.url,
+                    sortOrder: iIdx,
+                    isActive: true,
+                    isDraft: false,
+                  },
+                });
+              } else {
+                await prisma.navigationItem.create({
+                  data: {
+                    section: { connect: { id: sec.id } },
+                    itemType: 'CUSTOM_LINK',
+                    label: item.label,
+                    href: item.url,
+                    sortOrder: iIdx,
+                    isActive: true,
+                    isDraft: false,
+                  },
+                });
+              }
+            }
+          }
+        }
+      }
+
+      this.invalidateCache();
+    }
+
+    return {
+      dryRun,
+      isAligned: missingMenus.length === 0 && mismatchedMenus.length === 0 && extraLegacyRecords.length === 0 && duplicateMenus.length === 0,
+      missingMenus,
+      matchingMenus,
+      mismatchedMenus,
+      duplicateMenus,
+      extraLegacyRecords,
+      proposedActions: {
+        creates,
+        updates,
+        deactivations,
+      },
+    };
   },
 };

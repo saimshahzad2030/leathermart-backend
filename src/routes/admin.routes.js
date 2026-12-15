@@ -20,6 +20,8 @@ import {
   uuidParamSchema,
   productTranslationItSchema,
   categoryTranslationItSchema,
+  navigationTranslationItSchema,
+  footerTranslationItSchema,
 } from '../validators/translation.validator.js';
 import {
   createLandingSectionSchema,
@@ -34,7 +36,7 @@ import { adjustStockSchema, restockOrderSchema } from '../validators/inventory.v
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
 import { upload } from '../middlewares/upload.js';
-import { authRateLimiter } from '../middlewares/rateLimiter.js';
+import { authRateLimiter, translationRateLimiter } from '../middlewares/rateLimiter.js';
 import { ROLES } from '../config/constants.js';
 
 import {
@@ -341,6 +343,11 @@ router.post(
   '/policies/:id/toggle-active',
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER),
   PolicyController.toggleActive
+);
+router.post(
+  '/policies/:id/translations/it/retry',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  PolicyController.retryTranslation
 );
 router.delete(
   '/policies/:id',
@@ -763,7 +770,7 @@ router.get(
 // ==========================================
 router.post(
   '/translations/generate',
-  authRateLimiter,
+  translationRateLimiter,
   authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
   validate(generateTranslationSchema),
   TranslationController.generateItalianPreview
@@ -781,6 +788,19 @@ router.patch(
   validate(uuidParamSchema, 'params'),
   validate(categoryTranslationItSchema),
   TranslationController.saveCategoryTranslationIt
+);
+router.patch(
+  '/navigation/menus/:id/translations/it',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(uuidParamSchema, 'params'),
+  validate(navigationTranslationItSchema),
+  TranslationController.saveNavigationTranslationIt
+);
+router.patch(
+  '/settings/footer/translations/it',
+  authorize(ROLES.SUPER_ADMIN, ROLES.STORE_MANAGER, ROLES.CONTENT_EDITOR),
+  validate(footerTranslationItSchema),
+  TranslationController.saveFooterTranslationIt
 );
 
 export default router;

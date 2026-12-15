@@ -8,7 +8,8 @@ export const SettingsController = {
   // Public
   async getFooter(req, res, next) {
     try {
-      const footer = await SettingsService.getFooterSettings();
+      const locale = typeof req.query?.locale === 'string' ? req.query.locale : 'en';
+      const footer = await SettingsService.getFooterSettings(locale);
       return ApiResponse.success(res, { data: footer });
     } catch (err) {
       next(err);

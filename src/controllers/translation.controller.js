@@ -43,4 +43,37 @@ export const TranslationController = {
       next(err);
     }
   },
+
+  async saveNavigationTranslationIt(req, res, next) {
+    try {
+      const { overwrite = false, ...itContent } = req.body;
+      const result = await TranslationService.saveNavigationTranslationIt(
+        req.params.id,
+        itContent,
+        { overwrite }
+      );
+      return ApiResponse.success(res, {
+        message: 'Navigation Italian translation saved',
+        data: result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async saveFooterTranslationIt(req, res, next) {
+    try {
+      const { overwrite = false, ...itContent } = req.body;
+      const result = await TranslationService.saveFooterTranslationIt(
+        itContent,
+        { overwrite }
+      );
+      return ApiResponse.success(res, {
+        message: 'Footer Italian translation saved',
+        data: result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
 };

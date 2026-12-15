@@ -10,6 +10,7 @@ function createInMemoryStore() {
   const originals = {
     findMany: prisma.landingPageSection.findMany,
     findUnique: prisma.landingPageSection.findUnique,
+    findFirst: prisma.landingPageSection.findFirst,
     create: prisma.landingPageSection.create,
     update: prisma.landingPageSection.update,
     delete: prisma.landingPageSection.delete,
@@ -37,6 +38,13 @@ function createInMemoryStore() {
     if (where.id) return rows.get(where.id) || null;
     if (where.sectionKey) {
       return Array.from(rows.values()).find((r) => r.sectionKey === where.sectionKey) || null;
+    }
+    return null;
+  };
+
+  prisma.landingPageSection.findFirst = async ({ where = {} } = {}) => {
+    if (where.sectionType) {
+      return Array.from(rows.values()).find((r) => r.sectionType === where.sectionType) || null;
     }
     return null;
   };
@@ -78,6 +86,7 @@ function createInMemoryStore() {
     restore() {
       prisma.landingPageSection.findMany = originals.findMany;
       prisma.landingPageSection.findUnique = originals.findUnique;
+      prisma.landingPageSection.findFirst = originals.findFirst;
       prisma.landingPageSection.create = originals.create;
       prisma.landingPageSection.update = originals.update;
       prisma.landingPageSection.delete = originals.delete;
@@ -269,4 +278,195 @@ test('Phase 2C hardening: protocol-relative URLs, Italian partial validation, an
   } finally {
     store.restore();
   }
+});
+
+test('LandingPageService.publishSection preserves signature_banner image in publishedContent and public homepage', async () => {
+  const store = createInMemoryStore();
+  try {
+    const imageUrl =
+      'https://vkgxxzwridblughncypm.supabase.co/storage/v1/object/public/auraadorn-bucket/editorial/test.png';
+    const sec = await LandingPageService.createSection({
+      sectionKey: 'signature-banner',
+      sectionType: 'signature_banner',
+      title: 'Signature Collection Banner',
+      draftContent: {
+        eyebrow: 'SIGNATURE SERIES',
+        heading: 'Timeless Outerwear, Built for Life',
+        body: 'Discover our flagship biker, bomber, and trench silhouettes.',
+        ctaLabel: 'Shop Signature',
+        ctaHref: '/shop?collection=signature',
+        image: imageUrl,
+      },
+    });
+
+    const published = await LandingPageService.publishSection(sec.id);
+    assert.equal(published.publishedContent.image, imageUrl);
+
+    const pub = await LandingPageService.getPublicHomepage('en');
+    assert.equal(pub.sections[0].content.image, imageUrl);
+  } finally {
+    store.restore();
+  }
+});
+
+test('trust_section extended schema retains eyebrow, description, perks.iconName/subtext, and presentation through publish', async () => {
+  const store = createInMemoryStore();
+  try {
+    await assert.rejects(
+      () =>
+        LandingPageService.createSection({
+          sectionKey: 'trust-section',
+          sectionType: 'trust_section',
+          title: 'Trust',
+          draftContent: {
+            perks: [{ title: 'T', description: 'D', iconName: 'InvalidIcon' }],
+          },
+        }),
+      { statusCode: 400 }
+    );
+
+    const sec = await LandingPageService.createSection({
+      sectionKey: 'trust-section',
+      sectionType: 'trust_section',
+      title: 'Trust',
+      draftContent: {
+        eyebrow: 'STANDARDS',
+        heading: 'The AuraAdorn Standard',
+        description: 'Built for longevity.',
+        perks: [
+          {
+            iconName: 'ShieldCheck',
+            title: 'AZO-Free',
+            description: 'Certified safe leather.',
+            subtext: 'EU REACH',
+          },
+        ],
+        presentation: {
+          columns: 3,
+          sectionAlign: 'center',
+          cardSurface: 'obsidian',
+          showIcons: true,
+        },
+      },
+    });
+
+    await LandingPageService.publishSection(sec.id);
+    const pub = await LandingPageService.getPublicHomepage('en');
+    assert.equal(pub.sections[0].content.eyebrow, 'STANDARDS');
+    assert.equal(pub.sections[0].content.perks[0].iconName, 'ShieldCheck');
+    assert.equal(pub.sections[0].content.perks[0].subtext, 'EU REACH');
+    assert.equal(pub.sections[0].content.presentation.cardSurface, 'obsidian');
+  } finally {
+    store.restore();
+  }
+});
+
+test('leather_detail_showcase extended schema retains specs, captions, and feature cards through publish', async () => {
+  const store = createInMemoryStore();
+  try {
+    const sec = await LandingPageService.createSection({
+      sectionKey: 'leather-detail-showcase',
+      sectionType: 'leather_detail_showcase',
+      title: 'Leather Detail Showcase',
+      draftContent: {
+        eyebrow: 'MATERIALITY',
+        heading: 'Supple Grain, Architectural Form',
+        imageEyebrow: 'FULL-GRAIN',
+        imageTitle: 'Italian Calfskin',
+        imageCaption: 'Drum-dyed finish',
+        anatomyTitle: 'Material Anatomy',
+        specs: [{ label: 'Origin', value: 'Tuscany, Italy' }],
+        cards: [{ title: 'Breathable', description: 'Natural pores', iconName: 'Feather' }],
+      },
+    });
+
+    await LandingPageService.publishSection(sec.id);
+    const pub = await LandingPageService.getPublicHomepage('en');
+    assert.equal(pub.sections[0].content.imageCaption, 'Drum-dyed finish');
+    assert.equal(pub.sections[0].content.specs[0].value, 'Tuscany, Italy');
+    assert.equal(pub.sections[0].content.cards[0].iconName, 'Feather');
+
+    // Update with presentation + reload + publish + legacy compatibility + invalid URL rejection
+    await LandingPageService.updateSectionDraft(sec.id, {
+      draftContent: {
+        eyebrow: 'MATERIALITY',
+        heading: 'Supple Grain, Architectural Form',
+        specsTitle: 'Material Anatomy',
+        specsDescription: 'Finest layer of the hide.',
+        specs: [
+          { label: 'Hide', value: 'Sheep Nappa' },
+          { label: 'Dyes', value: 'AZO-Free' },
+        ],
+        features: [
+          { title: 'Organic Patina', description: 'Ages richly', iconName: 'Sparkles' },
+          { title: 'Featherweight', description: 'Supple drape', iconName: 'Feather' },
+        ],
+        presentation: {
+          layoutDirection: 'image-right',
+          featureColumns: 2,
+          showImageOverlay: false,
+          showSpecsPanel: true,
+          cardSurface: 'elevated',
+        },
+      },
+    });
+    const reloaded = await LandingPageService.getSectionByIdAdmin(sec.id);
+    assert.equal(reloaded.draftContent.presentation.layoutDirection, 'image-right');
+    assert.equal(reloaded.draftContent.specs.length, 2);
+    assert.equal(reloaded.draftContent.features[0].iconName, 'Sparkles');
+
+    await LandingPageService.publishSection(sec.id);
+    const pub2 = await LandingPageService.getPublicHomepage('en');
+    assert.equal(pub2.sections[0].content.presentation.featureColumns, 2);
+    assert.equal(pub2.sections[0].content.presentation.showImageOverlay, false);
+
+    // Reject invalid URL
+    await assert.rejects(
+      () =>
+        LandingPageService.updateSectionDraft(sec.id, {
+          draftContent: {
+            heading: 'Test',
+            grainImage: 'javascript:alert(1)',
+          },
+        }),
+      (err) => err.statusCode === 422 || err.statusCode === 400
+    );
+
+    // Legacy compatibility (no specs/features/presentation)
+    const legacy = await LandingPageService.updateSectionDraft(sec.id, {
+      draftContent: {
+        eyebrow: 'LEGACY',
+        heading: 'Classic Grain',
+        body: 'Timeless.',
+        grainImage: 'https://cdn.example.com/grain.jpg',
+        ctaLabel: 'Shop',
+        ctaHref: '/shop',
+      },
+    });
+    assert.equal(legacy.draftContent.heading, 'Classic Grain');
+  } finally {
+    store.restore();
+  }
+});
+
+import { validateSectionContent } from '../src/validators/landingPage.validator.js';
+
+test('signature_banner rejects presentation while leather_detail_showcase accepts its presentation', () => {
+  const sigInvalid = validateSectionContent('signature_banner', {
+    heading: 'Signature',
+    presentation: { layout: 'split' },
+  });
+  assert.equal(sigInvalid.success, false);
+
+  const sigValid = validateSectionContent('signature_banner', {
+    heading: 'Signature',
+    ctaHref: '/shop',
+  });
+  assert.equal(sigValid.success, true);
+
+  const leatherValid = validateSectionContent('leather_detail_showcase', {
+    heading: 'Supple Grain',
+    presentation: {},
+  });
+  assert.equal(leatherValid.success, true);
 });

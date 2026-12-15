@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import { TranslationService } from './translation.service.js';
 import { HTTP_STATUS } from '../config/constants.js';
 
 let navigationCache = null;
@@ -212,9 +213,41 @@ export const SettingsService = {
     };
   },
 
-  async getFooterSettings() {
+  async getFooterSettings(locale = 'en') {
     const settings = await this.getSettings();
-    return settings.footer;
+    const footer = settings.footer;
+    if (!footer || typeof footer !== 'object') return footer;
+    if (String(locale || 'en').toLowerCase() !== 'it') return footer;
+
+    const tr = footer.translations_it;
+    if (!tr || typeof tr !== 'object') return footer;
+
+    const localizedColumns = Array.isArray(footer.columns)
+      ? footer.columns.map((col) => {
+          if (!/^information$/i.test((col?.title || '').trim())) return col;
+          const infoLinksMap = tr.infoLinks && typeof tr.infoLinks === 'object' ? tr.infoLinks : {};
+          return {
+            ...col,
+            title: tr.infoHeading || col.title,
+            links: Array.isArray(col.links)
+              ? col.links.map((link) => ({
+                  ...link,
+                  label: infoLinksMap[link.href] || infoLinksMap[link.label] || link.label,
+                }))
+              : col.links,
+          };
+        })
+      : footer.columns;
+
+    return {
+      ...footer,
+      ...(tr.brandDescription ? { brandDescription: tr.brandDescription } : {}),
+      ...(tr.infoHeading ? { infoHeading: tr.infoHeading } : {}),
+      ...(tr.certificationLine ? { certificationLine: tr.certificationLine } : {}),
+      ...(tr.atelierAddress ? { atelierAddress: tr.atelierAddress } : {}),
+      ...(tr.copyrightText ? { copyrightText: tr.copyrightText } : {}),
+      columns: localizedColumns,
+    };
   },
 
   async updateFooterSettings(footerData) {
@@ -227,7 +260,44 @@ export const SettingsService = {
     const updatedFooter = {
       ...existingFooter,
       ...footerData,
+      ...(footerData?.translations_it === undefined && existingFooter.translations_it
+        ? { translations_it: existingFooter.translations_it }
+        : {}),
+      ...(footerData?.it_source_hash === undefined && existingFooter.it_source_hash
+        ? { it_source_hash: existingFooter.it_source_hash }
+        : {}),
     };
+
+    const changedFields = [];
+    for (const key of [
+      'brandDescription',
+      'infoHeading',
+      'certificationLine',
+      'atelierAddress',
+      'copyrightText',
+    ]) {
+      const prevVal = typeof existingFooter[key] === 'string' ? existingFooter[key].trim() : '';
+      const nextVal = typeof updatedFooter[key] === 'string' ? updatedFooter[key].trim() : '';
+      if (prevVal !== nextVal) changedFields.push(key);
+    }
+
+    const extractInfoMap = (footerObj) => {
+      const infoCol = Array.isArray(footerObj?.columns)
+        ? footerObj.columns.find((c) => /^information$/i.test((c?.title || '').trim()))
+        : null;
+      const map = new Map();
+      for (const l of infoCol?.links || []) {
+        if (l?.href) map.set(String(l.href).trim(), String(l.label || '').trim());
+      }
+      return map;
+    };
+    const prevLinks = extractInfoMap(existingFooter);
+    const nextLinks = extractInfoMap(updatedFooter);
+    for (const [href, label] of nextLinks.entries()) {
+      if (prevLinks.get(href) !== label) {
+        changedFields.push(`infoLink:${href}`);
+      }
+    }
 
     const updated = await prisma.siteSetting.upsert({
       where: { singletonKey: 'global' },
@@ -237,6 +307,23 @@ export const SettingsService = {
         footer: updatedFooter,
       },
     });
+
+    const translationStatus = await TranslationService.syncFooterItalianTranslation({
+      changedFields,
+    });
+    if (translationStatus.synced && translationStatus.translations_it) {
+      return {
+        ...updated.footer,
+        translations_it: translationStatus.translations_it,
+        it_source_hash: translationStatus.it_source_hash,
+      };
+    }
+    if (translationStatus.failed) {
+      return {
+        ...updated.footer,
+        _translationStatus: translationStatus,
+      };
+    }
 
     return updated.footer;
   },

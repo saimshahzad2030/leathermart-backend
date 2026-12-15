@@ -147,7 +147,9 @@ export const ProductController = {
   async getProductById(req, res, next) {
     try {
       const market = req.query.market || req.headers['x-market'] || 'GLOBAL';
-      const product = await ProductService.getProductById(req.params.id, market);
+      const product = await ProductService.getProductById(req.params.id, market, {
+        includeTranslations: true,
+      });
       return ApiResponse.success(res, {
         data: product,
       });

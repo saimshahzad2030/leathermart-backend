@@ -104,6 +104,16 @@ export const LandingPageService = {
       throw err;
     }
 
+    const existingType = await prisma.landingPageSection.findFirst({
+      where: { sectionType: data.sectionType },
+    });
+    if (existingType) {
+      const err = new Error(`Section type '${data.sectionType}' already exists`);
+      err.statusCode = HTTP_STATUS.CONFLICT;
+      err.errorCode = 'ERR_DUPLICATE_SECTION_TYPE';
+      throw err;
+    }
+
     const draftSourceHash = hashContent(validated.data);
     return prisma.landingPageSection.create({
       data: {

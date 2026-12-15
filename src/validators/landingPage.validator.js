@@ -36,6 +36,7 @@ const heroContentSchema = z
     secondaryCtaHref: optionalSafeUrl,
     backgroundImage: optionalSafeUrl,
     backgroundImageAlt: z.string().max(250).optional(),
+    features: z.array(z.string().trim().min(1).max(120)).max(6).optional(),
   })
   .strict();
 
@@ -43,13 +44,40 @@ const editorialStoryContentSchema = z
   .object({
     eyebrow: z.string().max(150).optional(),
     heading: z.string().min(1).max(250),
-    body: z.string().min(1).max(4000),
+    subheading: z.string().max(300).optional(),
+    quote: z.string().max(500).optional(),
+    body: z.string().max(4000).optional(),
+    body1: z.string().max(4000).optional(),
+    body2: z.string().max(4000).optional(),
     ctaLabel: z.string().max(100).optional(),
     ctaHref: optionalSafeUrl,
+    mainImage: optionalSafeUrl,
+    detailImage: optionalSafeUrl,
+    caption: z.string().max(250).optional(),
+    macroDetail: z.string().max(250).optional(),
     primaryImage: optionalSafeUrl,
     primaryImageAlt: z.string().max(250).optional(),
     secondaryImage: optionalSafeUrl,
     secondaryImageAlt: z.string().max(250).optional(),
+  })
+  .strict();
+
+const craftsmanshipPresentationSchema = z
+  .object({
+    columns: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
+    sectionAlign: z.enum(['left', 'center']).optional(),
+    cardAlign: z.enum(['left', 'center']).optional(),
+    cardGap: z.enum(['compact', 'normal', 'relaxed']).optional(),
+    sectionPadding: z.enum(['compact', 'normal', 'spacious']).optional(),
+    maxWidth: z.enum(['5xl', '6xl', '7xl', 'full']).optional(),
+    showBorders: z.boolean().optional(),
+    showNumbers: z.boolean().optional(),
+    showDetail: z.boolean().optional(),
+    cardSurface: z.enum(['obsidian', 'glass', 'elevated', 'minimal']).optional(),
+    titleVariant: z.enum(['serif-sm', 'serif-md', 'serif-lg']).optional(),
+    descriptionVariant: z.enum(['xs-muted', 'sm-muted', 'xs-primary']).optional(),
+    showCallout: z.boolean().optional(),
+    calloutVariant: z.enum(['gradient', 'solid', 'minimal']).optional(),
   })
   .strict();
 
@@ -60,27 +88,83 @@ const craftsmanshipContentSchema = z
     body: z.string().max(4000).optional(),
     pillars: z
       .array(
-        z.object({
-          title: z.string().min(1).max(150),
-          description: z.string().min(1).max(500),
-        })
+        z
+          .object({
+            number: z.string().max(20).optional(),
+            title: z.string().min(1).max(150),
+            description: z.string().min(1).max(500),
+            detail: z.string().max(200).optional(),
+          })
+          .strict()
       )
       .max(8)
       .optional(),
+    calloutHeading: z.string().max(200).optional(),
+    calloutDesc: z.string().max(500).optional(),
     ctaLabel: z.string().max(100).optional(),
     ctaHref: optionalSafeUrl,
+    presentation: craftsmanshipPresentationSchema.optional(),
+  })
+  .strict();
+
+const leatherSpecItemSchema = z
+  .object({
+    label: z.string().min(1).max(120),
+    value: z.string().min(1).max(300),
+  })
+  .strict();
+
+const leatherFeatureCardSchema = z
+  .object({
+    title: z.string().min(1).max(150),
+    description: z.string().min(1).max(500),
+    iconName: z.string().max(60).optional(),
+  })
+  .strict();
+
+const leatherDetailPresentationSchema = z
+  .object({
+    sectionAlign: z.enum(['left', 'center']).optional(),
+    layoutDirection: z.enum(['image-left', 'image-right']).optional(),
+    sectionPadding: z.enum(['compact', 'normal', 'spacious']).optional(),
+    maxWidth: z.enum(['5xl', '6xl', '7xl', 'full']).optional(),
+    showImageOverlay: z.boolean().optional(),
+    showSpecsPanel: z.boolean().optional(),
+    featureColumns: z
+      .union([z.literal('auto'), z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
+      .optional(),
+    cardSurface: z.enum(['obsidian', 'glass', 'elevated', 'minimal']).optional(),
+    showCardIcons: z.boolean().optional(),
+    showBorders: z.boolean().optional(),
   })
   .strict();
 
 const leatherDetailContentSchema = z
   .object({
     eyebrow: z.string().max(150).optional(),
+    title: z.string().max(250).optional(),
     heading: z.string().min(1).max(250),
+    subheading: z.string().max(300).optional(),
     body: z.string().max(2000).optional(),
+    description: z.string().max(2000).optional(),
     grainImage: optionalSafeUrl,
     grainImageAlt: z.string().max(250).optional(),
+    image: optionalSafeUrl,
+    imageEyebrow: z.string().max(150).optional(),
+    imageTitle: z.string().max(250).optional(),
+    imageCaption: z.string().max(300).optional(),
+    anatomyTitle: z.string().max(200).optional(),
+    specsTitle: z.string().max(200).optional(),
+    anatomyDesc: z.string().max(1000).optional(),
+    specsDescription: z.string().max(1000).optional(),
+    specs: z.array(leatherSpecItemSchema).max(12).optional(),
+    detailBullets: z.array(leatherSpecItemSchema).max(12).optional(),
+    features: z.array(leatherFeatureCardSchema).max(8).optional(),
+    highlights: z.array(leatherFeatureCardSchema).max(8).optional(),
+    cards: z.array(leatherFeatureCardSchema).max(8).optional(),
     ctaLabel: z.string().max(100).optional(),
     ctaHref: optionalSafeUrl,
+    presentation: leatherDetailPresentationSchema.optional(),
   })
   .strict();
 
@@ -96,18 +180,48 @@ const signatureBannerContentSchema = z
   })
   .strict();
 
+const trustPresentationSchema = z
+  .object({
+    columns: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
+    sectionAlign: z.enum(['left', 'center']).optional(),
+    cardAlign: z.enum(['left', 'center']).optional(),
+    showIcons: z.boolean().optional(),
+    showFooters: z.boolean().optional(),
+    showBorders: z.boolean().optional(),
+    showNumbers: z.boolean().optional(),
+    showDetail: z.boolean().optional(),
+    cardSurface: z.enum(['obsidian', 'glass', 'elevated', 'minimal']).optional(),
+    cardGap: z.enum(['compact', 'normal', 'relaxed']).optional(),
+    sectionPadding: z.enum(['compact', 'normal', 'spacious']).optional(),
+    maxWidth: z.enum(['5xl', '6xl', '7xl', 'full']).optional(),
+    iconSize: z.enum(['sm', 'md', 'lg']).optional(),
+    titleVariant: z.enum(['serif-sm', 'serif-md', 'serif-lg', 'sans-bold']).optional(),
+    descriptionVariant: z.enum(['xs-muted', 'sm-muted', 'xs-primary']).optional(),
+  })
+  .strict();
+
 const trustSectionContentSchema = z
   .object({
+    eyebrow: z.string().max(150).optional(),
     heading: z.string().max(250).optional(),
+    description: z.string().max(1000).optional(),
     perks: z
       .array(
-        z.object({
-          title: z.string().min(1).max(150),
-          description: z.string().min(1).max(500),
-        })
+        z
+          .object({
+            id: z.string().max(100).optional(),
+            iconName: z
+              .enum(['Truck', 'Sparkles', 'ShieldCheck', 'RotateCcw', 'Award', 'Lock', 'Globe', 'CheckCircle2'])
+              .optional(),
+            title: z.string().min(1).max(150),
+            description: z.string().min(1).max(500),
+            subtext: z.string().max(200).optional(),
+          })
+          .strict()
       )
       .min(1)
       .max(8),
+    presentation: trustPresentationSchema.optional(),
   })
   .strict();
 

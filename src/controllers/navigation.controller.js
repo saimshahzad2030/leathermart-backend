@@ -1,6 +1,7 @@
 import { NavigationService } from '../services/navigation.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { HTTP_STATUS } from '../config/constants.js';
+import { resolveRequestLocale } from '../utils/mapper.js';
 
 export const NavigationController = {
   // ==========================================
@@ -9,15 +10,21 @@ export const NavigationController = {
   async getPublicNavigation(req, res, next) {
     try {
       const deptParam = (req.query.department || req.query.menu || '').toLowerCase().trim();
-      if (deptParam && deptParam !== 'men' && deptParam !== 'women' && deptParam !== 'all') {
-        const err = new Error(`Invalid department '${deptParam}'. Supported values: 'men', 'women'.`);
+      const allowedDepts = ['men', 'women', 'leather-bags', 'leather-accessories', 'all'];
+      if (deptParam && !allowedDepts.includes(deptParam)) {
+        const err = new Error(`Invalid department '${deptParam}'. Supported values: 'men', 'women', 'leather-bags', 'leather-accessories'.`);
         err.statusCode = HTTP_STATUS.BAD_REQUEST;
         err.errorCode = 'ERR_INVALID_DEPARTMENT';
         throw err;
       }
 
+      const locale = resolveRequestLocale(req);
+      res.set('Vary', 'x-locale');
       res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
-      const data = await NavigationService.getPublicNavigation(deptParam === 'all' ? null : deptParam || null);
+      const data = await NavigationService.getPublicNavigation(
+        deptParam === 'all' ? null : deptParam || null,
+        locale
+      );
       return ApiResponse.success(res, { data });
     } catch (err) {
       next(err);

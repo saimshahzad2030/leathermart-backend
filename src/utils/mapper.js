@@ -55,6 +55,11 @@ export function applyItalianTranslation(base, translationsIt, locale, allowlist)
     const val = translationsIt[key];
     if (typeof val === 'string' && val.trim().length > 0) {
       merged[key] = val;
+    } else if (Array.isArray(val) && Array.isArray(base[key])) {
+      merged[key] = base[key].map((enItem, idx) => {
+        const itItem = val[idx];
+        return typeof itItem === 'string' && itItem.trim().length > 0 ? itItem : enItem;
+      });
     }
   }
   return merged;
@@ -159,15 +164,28 @@ export function mapProduct(p, market = 'GLOBAL', locale = 'en') {
     ? p.policyAssignments.create
     : [];
   const policies = rawPolicyAssignments
-    .map((pa) => ({
-      id: pa.policy?.id || pa.policyId,
-      name: pa.policy?.name || pa.name || '',
-      slug: pa.policy?.slug || pa.slug || '',
-      description: pa.policy?.description || pa.description || '',
-      bulletPoints: pa.policy?.bulletPoints || pa.bulletPoints || [],
-      sortOrder: pa.sortOrder ?? pa.policy?.sortOrder ?? 0,
-      isActive: pa.policy?.isActive ?? true,
-    }))
+    .map((pa) => {
+      const enPolicy = {
+        name: pa.policy?.name || pa.name || '',
+        description: pa.policy?.description || pa.description || '',
+        bulletPoints: pa.policy?.bulletPoints || pa.bulletPoints || [],
+      };
+      const localized = applyItalianTranslation(
+        enPolicy,
+        pa.policy?.translationsIt || pa.policy?.translations_it || null,
+        locale,
+        ['name', 'description', 'bulletPoints']
+      );
+      return {
+        id: pa.policy?.id || pa.policyId,
+        name: localized.name,
+        slug: pa.policy?.slug || pa.slug || '',
+        description: localized.description,
+        bulletPoints: localized.bulletPoints,
+        sortOrder: pa.sortOrder ?? pa.policy?.sortOrder ?? 0,
+        isActive: pa.policy?.isActive ?? true,
+      };
+    })
     .filter((pol) => pol.name)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -223,10 +241,29 @@ export function mapProduct(p, market = 'GLOBAL', locale = 'en') {
       editorialQuote: p.editorialQuote ?? p.editorial_quote ?? '',
       seoTitle: p.seoTitle ?? p.seo_title ?? '',
       seoDescription: p.seoDescription ?? p.seo_description ?? '',
+      leatherType: p.leatherType ?? p.leather_type ?? '',
+      hardware: p.hardware || '',
+      lining: p.lining || '',
+      modelInfo: p.modelInfo ?? p.model_info ?? '',
+      specifications: p.specifications || [],
+      careInstructions: p.careInstructions ?? p.care_instructions ?? [],
     },
     itTrans,
     locale,
-    ['name', 'tagline', 'description', 'editorialQuote', 'seoTitle', 'seoDescription']
+    [
+      'name',
+      'tagline',
+      'description',
+      'editorialQuote',
+      'seoTitle',
+      'seoDescription',
+      'leatherType',
+      'hardware',
+      'lining',
+      'modelInfo',
+      'specifications',
+      'careInstructions',
+    ]
   );
 
   return {
@@ -256,14 +293,14 @@ export function mapProduct(p, market = 'GLOBAL', locale = 'en') {
     stockQuantity: productStockQuantity,
     availableStock: productAvailableStock,
     lowStockThreshold: productLowStockThreshold,
-    leatherType: p.leatherType || p.leather_type,
-    hardware: p.hardware || '',
-    lining: p.lining || '',
-    description: p.description,
-    editorialQuote: p.editorialQuote || p.editorial_quote || '',
-    specifications: p.specifications || [],
-    careInstructions: p.careInstructions || p.care_instructions || [],
-    modelInfo: p.modelInfo || p.model_info || '',
+    leatherType: localized.leatherType,
+    hardware: localized.hardware,
+    lining: localized.lining,
+    description: localized.description,
+    editorialQuote: localized.editorialQuote,
+    specifications: localized.specifications,
+    careInstructions: localized.careInstructions,
+    modelInfo: localized.modelInfo,
     images,
     variants,
     sizes,
@@ -274,8 +311,8 @@ export function mapProduct(p, market = 'GLOBAL', locale = 'en') {
     rating: Number(p.rating || 5.0),
     reviewCount: Number(p.reviewCount || p.review_count || 0),
     reviews,
-    seoTitle: p.seoTitle || p.seo_title,
-    seoDescription: p.seoDescription || p.seo_description,
+    seoTitle: localized.seoTitle,
+    seoDescription: localized.seoDescription,
     createdAt: p.createdAt || p.created_at,
     updatedAt: p.updatedAt || p.updated_at,
   };
