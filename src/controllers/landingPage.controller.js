@@ -7,7 +7,7 @@ export const LandingPageController = {
     try {
       const locale = req.query.locale || req.headers['x-locale'] || 'en';
       res.set('Vary', 'x-locale');
-      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+      res.set('Cache-Control', 'private, no-cache');
       const data = await LandingPageService.getPublicHomepage(locale);
       return ApiResponse.success(res, { data });
     } catch (err) {
