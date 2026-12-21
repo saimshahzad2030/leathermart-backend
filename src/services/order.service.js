@@ -371,17 +371,6 @@ class OrderService {
       return order;
     });
 
-    // Send order confirmation / initiated email notification with tracking link (non-blocking)
-    try {
-      await EmailService.sendOrderStatusLink({
-        order: createdOrder,
-        rawAccessToken: rawToken,
-        eventType: 'ORDER_CREATED',
-      });
-    } catch (e) {
-      logger.warn('Non-fatal: Failed to send order initiated notification', { error: e.message });
-    }
-
     return {
       order: createdOrder,
       rawAccessToken: rawToken,

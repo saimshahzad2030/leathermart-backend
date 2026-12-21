@@ -470,3 +470,62 @@ test('signature_banner rejects presentation while leather_detail_showcase accept
   });
   assert.equal(leatherValid.success, true);
 });
+
+test('Publishing an edited published section updates storefront immediately in a single publish without draft/republish cycle', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const store = createInMemoryStore();
+  try {
+    const created = await LandingPageService.createSection({
+      sectionKey: 'hero-main',
+      sectionType: 'hero',
+      title: 'Hero Main',
+      sortOrder: 0,
+      isVisible: true,
+      draftContent: { title: 'Initial Title', subtitle: 'Initial Sub' },
+    });
+    const firstPub = await LandingPageService.publishSection(created.id);
+    assert.equal(firstPub.isPublished, true);
+    assert.equal(firstPub.hasUnpublishedChanges, false);
+
+    // Edit English draft & Italian translation on already-published section
+    await LandingPageService.updateSectionDraft(created.id, {
+      draftContent: { title: 'Updated Title', subtitle: 'Updated Sub' },
+    });
+    await LandingPageService.updateSectionTranslationIt(created.id, {
+      title: 'Titolo Aggiornato',
+    });
+
+    const listBeforePublish = await LandingPageService.listSectionsAdmin();
+    assert.equal(listBeforePublish[0].isPublished, true);
+    assert.equal(listBeforePublish[0].hasUnpublishedChanges, true);
+
+    // Storefront still serves v1 published content before publish
+    const pubEnBefore = await LandingPageService.getPublicHomepage('en');
+    assert.equal(pubEnBefore.sections[0].content.title, 'Initial Title');
+
+    // Single publish action (no unpublish/draft cycle)
+    const secondPub = await LandingPageService.publishSection(created.id);
+    assert.equal(secondPub.isPublished, true);
+    assert.equal(secondPub.hasUnpublishedChanges, false);
+    assert.equal(secondPub.publishedContent.title, 'Updated Title');
+    assert.equal(secondPub.publishedTranslationsIt.title, 'Titolo Aggiornato');
+
+    // Admin list refresh shows no unpublished changes
+    const listAfterPublish = await LandingPageService.listSectionsAdmin();
+    assert.equal(listAfterPublish[0].isPublished, true);
+    assert.equal(listAfterPublish[0].hasUnpublishedChanges, false);
+
+    // Storefront API immediately reflects updated EN & IT content
+    const pubEnAfter = await LandingPageService.getPublicHomepage('en');
+    const pubItAfter = await LandingPageService.getPublicHomepage('it');
+    assert.equal(pubEnAfter.sections[0].content.title, 'Updated Title');
+    assert.equal(pubItAfter.sections[0].content.title, 'Titolo Aggiornato');
+
+    // Controller disables stale public HTTP caching on /content/homepage
+    const ctrlSrc = fs.readFileSync(path.resolve('src/controllers/landingPage.controller.js'), 'utf8');
+    assert.ok(ctrlSrc.includes("res.set('Cache-Control', 'private, no-cache')"));
+  } finally {
+    store.restore();
+  }
+});

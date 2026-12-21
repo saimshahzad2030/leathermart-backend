@@ -41,6 +41,31 @@ function toPublicSectionDto(section, locale) {
   };
 }
 
+function computeHasUnpublishedChanges(s) {
+  if (!s?.isPublished) return false;
+  if (!s.publishedContent) return true;
+  if (hashContent(s.draftContent) !== hashContent(s.publishedContent)) return true;
+  if (s.draftTranslationsIt && hashContent(s.draftTranslationsIt) !== hashContent(s.publishedTranslationsIt)) {
+    return true;
+  }
+  return false;
+}
+
+function toAdminSectionDetail(section) {
+  return {
+    ...section,
+    hasUnpublishedChanges: computeHasUnpublishedChanges(section),
+    translationStatus: {
+      hasIt: Boolean(section.draftTranslationsIt && Object.keys(section.draftTranslationsIt).length > 0),
+      isItStale: Boolean(
+        section.draftTranslationsIt &&
+          section.itSourceHash &&
+          section.itSourceHash !== section.draftSourceHash
+      ),
+    },
+  };
+}
+
 export const LandingPageService = {
   async listSectionsAdmin() {
     const sections = await prisma.landingPageSection.findMany({
@@ -54,6 +79,7 @@ export const LandingPageService = {
       sortOrder: s.sortOrder,
       isVisible: s.isVisible,
       isPublished: s.isPublished,
+      hasUnpublishedChanges: computeHasUnpublishedChanges(s),
       version: s.version,
       publishedAt: s.publishedAt,
       updatedAt: s.updatedAt,
@@ -72,17 +98,7 @@ export const LandingPageService = {
       err.errorCode = 'ERR_SECTION_NOT_FOUND';
       throw err;
     }
-    return {
-      ...section,
-      translationStatus: {
-        hasIt: Boolean(section.draftTranslationsIt && Object.keys(section.draftTranslationsIt).length > 0),
-        isItStale: Boolean(
-          section.draftTranslationsIt &&
-            section.itSourceHash &&
-            section.itSourceHash !== section.draftSourceHash
-        ),
-      },
-    };
+    return toAdminSectionDetail(section);
   },
 
   async createSection(data) {
@@ -150,10 +166,11 @@ export const LandingPageService = {
       updateData.version = existing.version + 1;
     }
 
-    return prisma.landingPageSection.update({
+    const updated = await prisma.landingPageSection.update({
       where: { id },
       data: updateData,
     });
+    return toAdminSectionDetail(updated);
   },
 
   async updateSectionTranslationIt(id, itContent) {
@@ -165,13 +182,14 @@ export const LandingPageService = {
       err.errorCode = 'ERR_INVALID_TRANSLATION_CONTENT';
       throw err;
     }
-    return prisma.landingPageSection.update({
+    const updated = await prisma.landingPageSection.update({
       where: { id },
       data: {
         draftTranslationsIt: validated.data,
         itSourceHash: existing.draftSourceHash || hashContent(existing.draftContent),
       },
     });
+    return toAdminSectionDetail(updated);
   },
 
   async publishSection(id) {
@@ -184,7 +202,7 @@ export const LandingPageService = {
       throw err;
     }
 
-    return prisma.landingPageSection.update({
+    const updated = await prisma.landingPageSection.update({
       where: { id },
       data: {
         isPublished: true,
@@ -194,16 +212,18 @@ export const LandingPageService = {
         version: existing.version + 1,
       },
     });
+    return toAdminSectionDetail(updated);
   },
 
   async unpublishSection(id) {
     await this.getSectionByIdAdmin(id);
-    return prisma.landingPageSection.update({
+    const updated = await prisma.landingPageSection.update({
       where: { id },
       data: {
         isPublished: false,
       },
     });
+    return toAdminSectionDetail(updated);
   },
 
   async deleteSection(id) {
